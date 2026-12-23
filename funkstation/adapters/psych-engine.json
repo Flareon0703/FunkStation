@@ -1,0 +1,55 @@
+{
+  "engine_id": "psych-engine",
+  "display_name": "Psych Engine",
+  "engine_version": "1.0.4",
+  "description": "Popular community FNF engine by Shadow Mario. FunkStation has an adapter prepared for Psych Engine 1.0.4 data/ mods (data/ folders with charts, songs, stages). Adapter only: no Psych archive is bundled and the launch command has not been verified here.",
+  "supported_os": [
+    "linux"
+  ],
+  "supported_arch": [
+    "x86_64"
+  ],
+  "support_status": "adapter only - not verified",
+  "dependencies": [
+    "glibc",
+    "SDL2 / OpenGL",
+    "OpenAL or ALSA/PipeWire (bundled with the engine build)"
+  ],
+  "launch": {
+    "executable": "PsychEngine",
+    "args": [],
+    "mod_link": "mods/{mod_id}"
+  },
+  "optional_song_args": [],
+  "mod_formats": [
+    "psych-engine"
+  ],
+  "detection_signatures": [
+    "data/ folder",
+    "data/charts/*.json",
+    "data/songs/*/Inst.ogg",
+    "mods/modTemplate.zip"
+  ],
+  "save_locations": [
+    "{save_dir}/home/.config/PsychEngine",
+    "{engine_dir}/mods/{mod_id}/saves"
+  ],
+  "config_locations": [
+    "{save_dir}/home/.config/PsychEngine",
+    "{engine_dir}/manifest/default.json"
+  ],
+  "known_limitations": [
+    "Engine archive is NOT bundled (it contains copyrighted FNF assets). Install it from your own official download.",
+    "Launch command and executable name are not verified in the FunkStation VM (adapter-only status).",
+    "The launcher links the active mod into the engine's mods/<mod_id> folder; mods that hard-code folder names may need manual edits.",
+    "Linux builds of Psych Engine are community ports; check your archive layout matches this adapter (executable at the engine root)."
+  ],
+  "provenance": {
+    "author": "Shadow Mario and contributors",
+    "url": "https://github.com/ShadowMario/FNF-PsychEngine",
+    "licence": "Apache-2.0 (code); FNF assets are not covered and not redistributed",
+    "redistribution": "not redistributed - Official engine archives contain Friday Night Funkin' assets and are not redistributed by FunkStation. Download the Linux build from the engine's own project page and pass the archive to: funkstation engines install <engine_id> <archive>",
+    "inspected": "Archive layout inspected (860 files); no launch test in FunkStation VM",
+    "verified": false
+  }
+}

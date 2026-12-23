@@ -1,0 +1,166 @@
+# FunkStation — Test Report
+
+**Date:** 2026-12-23
+**Version:** 0.1.0-alpha
+**Environments:**
+- Host: Windows 11, Python 3.12.10, pygame-ce 2.5.8 (unit tests).
+- Guest: QEMU 11.2.0 VM (TCG, 2 vCPU, 3 GB RAM, virtio-vga-gl on the host
+  GPU with `egl-headless`, virtio HDA audio captured to WAV), booted from the
+  Batocera 44 x86-64-v3 disk after FunkStation was deployed.
+
+Status values: PASSED, FAILED, PARTIAL, NOT TESTED.
+
+## 1. Unit tests (host)
+
+Command: `python -m unittest discover -s tests`
+
+Result: **35 tests ran, OK (1 skipped)** in 129 s. Skipped test:
+`ArchiveTests.test_copy_tree_safe_rejects_symlink` — creating a symlink on
+Windows needs Administrator rights.
+
+| Class | Tests | Result | Covers |
+| --- | --- | --- | --- |
+| ArchiveTests | 6 (+1 skipped) | PASSED | path traversal, absolute paths, symlinks, size/count limits, modes, root stripping |
+| LibraryTests | 6 | PASSED | ZIP import, FunkPack detection, Psych layout detection, seeding, favourites, collections, uninstall keeps saves, versions, verify, repair, edit, unknown layout |
+| EngineTests | 3 | PASSED | 7 adapters, builtin engine, external engine archive install/uninstall, refusal without engine, adapter validation |
+| ThemeAndFrontendTests | 6 | PASSED | builtin themes valid, apply + ES settings, splash logo copy, invalid theme rejection, user theme import, 6-system XML order, gamelists, recent sort, ES favourite merge, Desktop Mode port toggle, es-play refusal |
+| MusicTests | 3 | PASSED | defaults, presets, playlists, import, queue, status without daemon |
+| GameBananaTests | 2 | PASSED | browse/search/profile mapping with fake transport, insecure URL dropped, private mod error, HTML to text |
+| MaintenanceTests | 1 | PASSED | backup (full), list, restore, pre-restore backup, path checks, recover, diagnostics, selfcheck |
+| FunkEngineTests | 4 | PASSED | pack/chart load, path escape rejection, judge windows, ranks, headless full playthrough (all SICK, 100 %, new best, save), misses and partial hits |
+| CliTests | 2 | PASSED | `first-run`, `status`, `mods list/info/verify`, `engines list/adapters`, `themes list`, `doctor`, `sync`, favourite, collections, versions, error exit code, backup |
+
+Bugs found by the tests and fixed on the same day: missing `os` import in
+`engines.py`; UNIX-socket crash in `music.py` on Windows; unknown mod id raised
+`LibraryError` instead of `LaunchError`; theme import failed validation because
+of the staging folder name; missing `miss_sound` attribute in FunkEngine;
+single top-level `data/` folder was stripped before Psych Engine detection;
+`tar.extractall` deprecation warning in `maintenance.py`.
+
+## 2. VM test (x86-64-v3, QEMU TCG)
+
+### 2.1 Boot and first run — PASSED
+
+- VM booted (slow under TCG, about 13 minutes to EmulationStation).
+- Boot hook `/userdata/system/custom.sh` → `fs-boot.sh`:
+  `evidence/vm-logs/boot.log` shows `F1 dispatcher mounted`,
+  `Library, engine and EmulationStation files synchronised.`
+- `funkstation first-run`: seeded `neon-pulse`, 1 mod, engine `funkengine`,
+  theme `funkstation-neon`.
+- EmulationStation used the `funkstation` theme set and showed the
+  FunkStation splash, then the carousel. `es_settings.cfg` contains
+  `ThemeSet=funkstation`, `LoadEmptySystems=true`,
+  `CollectionSystemsAuto=""`, `CollectionSystemsCustom=""`.
+
+### 2.2 Gaming Mode carousel — PASSED
+
+- First screenshots showed a 7th entry ("FUNKSTATION", 0 games) because
+  Batocera adds its own collection systems. After clearing
+  `CollectionSystemsAuto` / `CollectionSystemsCustom` and restarting
+  EmulationStation, the carousel showed the FunkStation entries only:
+  **FNF ENGINES, FNF MODS, COLLECTIONS, FAVOURITES, RECENTLY PLAYED, OTHER
+  GAMES** (EmulationStation sorts them alphabetically; the generated
+  `es_systems_custom.cfg` lists them in the planned order: fnfmods, fnfengines,
+  funkrecent, funkfavourites, funkcollections, ports).
+- Each system showed its own logo (`evidence/screenshots/01-gaming-mode-carousel.png`).
+- Note: an earlier version shared `<group>funkstation</group>` across systems,
+  which made Batocera merge them into one list; the group tag was removed.
+
+### 2.3 FNF Engines list and theme — PASSED
+
+- `evidence/screenshots/02-fnf-engines-list.png`: seven adapters listed
+  (Codename Engine rc4, FunkEngine 0.1.0, Kade Engine 1.8, Leather Engine
+  0.4.2, Psych Engine 1.0.4, Psych Engine EK 0.4.6, V-Slice 0.3.x), top-left
+  FNF Engines logo, cover art, metadata rows and description.
+- The metadata rows and description overlapped in the first draft; fixed in
+  the theme template and checked in the VM.
+- Long engine descriptions clip slightly at the bottom of the description
+  panel (cosmetic, see KNOWN-ISSUES.md).
+
+### 2.4 Launch from EmulationStation → FunkEngine — PASSED
+
+Sequence: selected **FunkEngine 0.1.0** in FNF Engines, pressed Enter.
+
+- EmulationStation ran
+  `/userdata/funkstation/bin/funkstation es-engine /userdata/roms/fnfengines/funkengine.funkengine`.
+- `launch.log`: `launch start mod=neon-pulse version=v1 engine=funkengine ...
+  argv=/userdata/funkstation/bin/fs-engine --mod .../mods/neon-pulse/versions/v1/payload --home .../saves/neon-pulse/home --save-dir .../saves/neon-pulse`.
+- FunkEngine opened the song-select screen
+  (`evidence/screenshots/04-funkengine-song-select.png`) with Neon Pulse and
+  Neon Pulse (Hard).
+- The first VM run rendered the 1280x720 game in the top-left of the
+  1920x1080 screen. `init_display` now uses `FULLSCREEN | SCALED`; the relaunch
+  filled the whole screen (screenshots 04–06).
+- Enter started Neon Pulse. Gameplay screenshot
+  (`evidence/screenshots/05-funkengine-gameplay.png`): score, combo, accuracy,
+  misses, falling arrows, receptors. Six real key presses were sent with QEMU
+  `sendkey` (left, down, up, right, left, down); the engine registered hits
+  (score 252, max combo 2).
+- Song end: results screen (`evidence/screenshots/06-funkengine-results-vm.png`):
+  score 252, Rank D, Accuracy 0.4 %, Max combo 2, SICK 0 / GOOD 1 / OK 0 /
+  BAD 1 / MISS 186, NEW BEST!, "ENTER: song list / ESC: quit to Gaming Mode".
+- Best score file created in `/userdata/funkstation/saves/neon-pulse/scores/neon-pulse-neon-pulse.json`
+  (copy in `evidence/saves/`).
+- Esc returned to EmulationStation; `launch.log`: `launch end mod=neon-pulse
+  exit=0`; EmulationStation showed the FNF Engines list again
+  (`evidence/screenshots/03-fnf-engines-after-launch.png`).
+- Library updated: `Compatibility: launched`, `Play count: 2`,
+  `Last played` set, and `neon-pulse.funkrecent` + `gamelist.xml` appeared in
+  `/userdata/roms/funkrecent/`.
+- The results layout had overlaps (notes-hit text over the total, NEW BEST! over
+  the MISS row). Fixed afterwards; checked by a host render with SDL dummy video
+  (`evidence/screenshots/07-results-layout-host-render.png`). The final layout
+  was **not** re-run in the VM; the VM screenshot 06 shows the earlier layout.
+
+### 2.5 Audio — PARTIAL
+
+- QEMU HDA capture (1140 s, 44.1 kHz stereo): 45 of 57 twenty-second windows
+  were non-silent; maximum peak 0.964 full scale. The gameplay window
+  (about 560–740 s into the capture) shows peak 0.46–0.89 and RMS 0.10–0.19.
+- This proves audio reached the virtual HDA device (boot/menu sounds, engine
+  hit/miss sounds, Neon Pulse music). It does **not** test physical speakers,
+  HDMI, Bluetooth or menu music via the mpv daemon. Details:
+  `evidence/audio-capture-summary.txt`.
+
+### 2.6 Persistence and integrity — PASSED
+
+- The VM was powered off cleanly and rebooted once. After the reboot the
+  Batocera/FunkStation state was still present (theme, systems, mod, saves).
+- On the VM: `funkstation selfcheck` → `FunkStation self-check: OK`,
+  `App files checked: 77 (missing 0, modified 0)`, `Mod neon-pulse: OK`.
+  The VM's `app-manifest.json` SHA-256 prefix `7f3ca78c3167dcc8` matched the
+  repository file.
+- In the same VM session, `funkstation sync` after the code updates kept
+  `CollectionSystemsAuto=""` and `CollectionSystemsCustom=""` in
+  `es_settings.cfg` (merge, not overwrite).
+
+### 2.7 Not tested in the VM
+
+| Item | Status | Reason |
+| --- | --- | --- |
+| Separate FNF Mods list screenshot after the group fix | NOT TESTED | The final VM run opened the FNF Engines list; Neon Pulse in an ES game list was seen in the earlier grouped run. The FNF Mods gamelist and token are covered by unit tests. |
+| Favourites / Collections / Recently Played **screens** | NOT TESTED (files: PASSED) | Tokens and gamelists verified on disk and in tests; the carousel entries for Favourites/Collections/Recently Played were seen, but their game lists were not opened in the final VM run. |
+| External engine install and launch (Psych, Kade, Leather, Codename) | NOT TESTED | No engine archives bundled; adapter only. |
+| V-Slice | NOT TESTED | Research only. |
+| Menu music daemon (mpv) | NOT TESTED | `funkstation music start` was not exercised in the VM; the boot log and music logs are in `evidence/vm-logs/`. |
+| Boot splash video and startup animation | NOT TESTED | Splash files are in `/userdata/splash`; playback at boot was not observed. |
+| Desktop Mode install / switch in this VM | NOT TESTED | KDE rootfs is not in the alpha image; PoC verified earlier in another VM (`poc/kde-labwc/RESULT.md`). |
+| Controller / gamepad | NOT TESTED | Only keyboard via QEMU `sendkey`. |
+| GameBanana live network | NOT TESTED | Client verified with a fake transport; the VM had network but live browsing was not run. |
+| Other Games ports | NOT TESTED | The ports list was empty (0 games) in the VM; no port scripts were installed. |
+| Physical hardware, baseline x86-64, ARM64, Pi 3 | NOT TESTED | No hardware available. |
+| Release image boot via BIOS/UEFI | NOT TESTED | The test VM used QEMU `-kernel`/`-initrd` from the image files. |
+| Offline mode | NOT TESTED | No network-dependent path was needed for the demo run. |
+
+## 3. Checks after the last code edits
+
+After the final edits (theme settings merge, FunkEngine fullscreen and results
+layout) these were run on the host:
+
+- `python -m py_compile` on all edited modules: OK.
+- `python -m unittest discover -s tests`: OK (35 tests, 1 skipped) — run before
+  the results layout move; the FunkEngine tests were re-run after the layout
+  change: 4 tests OK.
+- `python tools/make_manifest.py`: 77 files.
+- The VM received the final `funkengine/main.py` and `app-manifest.json` and
+  `funkstation selfcheck` passed (section 2.6).

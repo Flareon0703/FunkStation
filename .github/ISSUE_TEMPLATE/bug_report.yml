@@ -1,0 +1,62 @@
+name: Bug report
+description: Report a problem with FunkStation
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Do not attach copyrighted FNF files. Remove personal data from logs.
+  - type: input
+    id: version
+    attributes:
+      label: FunkStation version
+      placeholder: "0.1.0-alpha"
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - QEMU VM (TCG, software CPU)
+        - QEMU VM (KVM)
+        - Physical PC
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Boot ...
+        2. Choose ...
+        3. See ...
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics and logs
+      description: Paste `funkstation doctor` output and the end of `/userdata/funkstation/logs/launch.log` or `logs/boot.log` if relevant.
+      render: text
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware (physical tests only)
+      placeholder: "CPU, GPU, sound card, controller"
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I did not attach copyrighted FNF assets, music or engine binaries.
+          required: true
+        - label: I searched existing issues first.
+          required: false

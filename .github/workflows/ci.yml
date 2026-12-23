@@ -1,0 +1,27 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test runtime (pygame-ce for FunkEngine tests)
+        run: python -m pip install --disable-pip-version-check "pygame-ce==2.5.8"
+      - name: Compile check
+        run: python -m py_compile funkstation/lib/funkstation/*.py funkstation/lib/funkengine/*.py tools/*.py
+      - name: Shell syntax check
+        run: bash -n tools/vm-deploy.sh funkstation/bin/fs-boot.sh funkstation/bin/fs-f1.sh funkstation/bin/funkstation funkstation/bin/fs-engine funkstation/scripts/desktop/*.sh
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Manifest check
+        run: |
+          python tools/make_manifest.py
+          git diff --exit-code -- funkstation/app-manifest.json

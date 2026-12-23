@@ -1,0 +1,45 @@
+{
+  "engine_id": "v-slice",
+  "display_name": "V-Slice (FNF 0.3+)",
+  "engine_version": "0.3.x",
+  "description": "The Funkin' Crew's V-Slice rewrite. There is no stable Linux standalone mod loader that FunkStation can launch today; this adapter is a research placeholder only.",
+  "supported_os": [
+    "linux"
+  ],
+  "supported_arch": [
+    "x86_64"
+  ],
+  "support_status": "research only - no verified Linux mod loader",
+  "dependencies": [
+    "glibc",
+    "SDL2 / OpenGL",
+    "hashlink/hxcpp runtime (upstream build dependent)"
+  ],
+  "launch": {
+    "executable": "Funkin",
+    "args": []
+  },
+  "optional_song_args": [],
+  "mod_formats": [],
+  "detection_signatures": [
+    "mods/ folder with V-Slice mod folders",
+    "assets/shared/"
+  ],
+  "save_locations": [
+    "{save_dir}/home/.config/Funkin"
+  ],
+  "config_locations": [
+    "{save_dir}/home/.config/Funkin"
+  ],
+  "known_limitations": [
+    "V-Slice mod folders are not auto-detected or launchable in this alpha (no mod_formats are enabled).",
+    "No verified Linux build or launch command; kept in the catalog so the adapter data is ready for future work."
+  ],
+  "provenance": {
+    "author": "Funkin' Crew",
+    "url": "https://github.com/FunkinCrew/Funkin",
+    "licence": "See upstream repository; assets not covered",
+    "redistribution": "not redistributed",
+    "verified": false
+  }
+}

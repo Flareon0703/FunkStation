@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Read KNOWN-ISSUES.md first
+    url: https://github.com/Flareon0703/FunkStation/blob/main/KNOWN-ISSUES.md
+    about: The alpha has 20 known issues. Check the list before you report.
+  - name: Security problem
+    url: https://github.com/Flareon0703/FunkStation/security/advisories/new
+    about: Report security problems privately, not as a public issue.

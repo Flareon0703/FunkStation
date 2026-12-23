@@ -1,0 +1,18 @@
+{
+  "mod": "neon-pulse",
+  "song": "neon-pulse",
+  "title": "Neon Pulse",
+  "score": 252,
+  "accuracy": 0.4,
+  "max_combo": 2,
+  "rank": "D",
+  "counts": {
+    "SICK": 0,
+    "GOOD": 1,
+    "OK": 0,
+    "BAD": 1,
+    "MISS": 186
+  },
+  "plays": 1,
+  "last_played": "2026-12-23T15:20:21Z"
+}

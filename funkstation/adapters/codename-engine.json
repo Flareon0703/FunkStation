@@ -1,0 +1,50 @@
+{
+  "engine_id": "codename-engine",
+  "display_name": "Codename Engine",
+  "engine_version": "rc4",
+  "description": "Modern FNF engine with its own mod format (data/config/modpack.ini). Adapter prepared for Codename Engine mods; adapter only, launch command not verified.",
+  "supported_os": [
+    "linux"
+  ],
+  "supported_arch": [
+    "x86_64"
+  ],
+  "support_status": "adapter only - not verified",
+  "dependencies": [
+    "glibc",
+    "SDL2 / OpenGL",
+    "ALSA/PipeWire"
+  ],
+  "launch": {
+    "executable": "CodenameEngine",
+    "args": [],
+    "mod_link": "mods/{mod_id}"
+  },
+  "optional_song_args": [],
+  "mod_formats": [
+    "codename-engine"
+  ],
+  "detection_signatures": [
+    "data/config/modpack.ini",
+    "data/ folder"
+  ],
+  "save_locations": [
+    "{save_dir}/home/.config/CodenameEngine",
+    "{engine_dir}/mods/{mod_id}/saves"
+  ],
+  "config_locations": [
+    "{save_dir}/home/.config/CodenameEngine"
+  ],
+  "known_limitations": [
+    "Engine archive is NOT bundled (it contains copyrighted FNF assets). Install it from your own official download.",
+    "Launch command and executable name are not verified in the FunkStation VM (adapter-only status).",
+    "Codename Engine rc4 mods use data/config/modpack.ini; older Codename mods may need a different release."
+  ],
+  "provenance": {
+    "author": "Codename Engine contributors",
+    "url": "https://github.com/CodenameCrew/CodenameEngine",
+    "licence": "See upstream repository; FNF assets not covered",
+    "redistribution": "not redistributed - Official engine archives contain Friday Night Funkin' assets and are not redistributed by FunkStation. Download the Linux build from the engine's own project page and pass the archive to: funkstation engines install <engine_id> <archive>",
+    "verified": false
+  }
+}

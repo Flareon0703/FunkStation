@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "mods": {
+    "neon-pulse": {
+      "id": "neon-pulse",
+      "name": "Neon Pulse",
+      "description": "Original FunkStation demo mod. One original instrumental with two hand-authored charts (Normal and Hard). Built to show the full loop: library, launch, gameplay, saves and results.",
+      "creator": "FunkStation Originals",
+      "version": "1.0.0",
+      "engine": "funkengine",
+      "engine_version": "0.1.0",
+      "format": "funkpack",
+      "compatibility": "launched",
+      "compatibility_detail": "Launched OK on funkengine 0.1.0 on 2026-12-23 (launch exit 0; full gameplay not verified)",
+      "favourite": false,
+      "collections": [],
+      "last_played": "2026-12-23T15:21:39+00:00",
+      "play_count": 2,
+      "created": "2026-12-23T12:43:43+00:00",
+      "updated": "2026-12-23T15:21:39+00:00",
+      "source": {
+        "type": "builtin",
+        "path": "builtin-mods/neon-pulse"
+      },
+      "active_version": "v1",
+      "versions": [
+        {
+          "id": "v1",
+          "label": "1.0.0",
+          "installed": "2026-12-23T12:43:45+00:00",
+          "files": {
+            "audio/neon-pulse.wav": "7c2edf64b9d7db63697e5f9357b1ab6ce35098a067e268f2fe3f8023440ca606",
+            "charts/neon-pulse-hard.json": "59e184f841bee1252bf3315492d125fe4685199f297515e6199d1a4f0a019d45",
+            "charts/neon-pulse-normal.json": "7a62f2c3c89f5714eea255a00ef48b41015f6b0ba6ec91fd038df6e5fa1f3e47",
+            "cover.png": "9ee629645ace40648c60521370247a588c790f085ad3aeb799864febfa989bd8",
+            "pack.json": "81d19350b8cf3e3b8e8b0be37d197fcfe614b578ddd2676486b7d0aca10ffdf1"
+          },
+          "bytes": 3595471,
+          "format": "funkpack"
+        }
+      ],
+      "artwork": {
+        "cover": "artwork/neon-pulse/cover.png"
+      },
+      "tags": []
+    }
+  }
+}

@@ -1,0 +1,44 @@
+name: Feature request
+description: Suggest a feature or a roadmap item
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should FunkStation do?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Gaming Mode frontend
+        - FunkEngine
+        - Mod manager
+        - Engine manager
+        - Themes
+        - Music
+        - GameBanana
+        - Desktop Mode
+        - Hardware support (x86-64, controllers, audio)
+        - ARM64 / Raspberry Pi
+        - Docs and tools
+    validations:
+      required: true
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Project rules
+      options:
+        - label: This idea does not need copyrighted FNF assets or engine binaries in the repository.
+          required: true
+        - label: This idea does not need paid services.
+          required: true

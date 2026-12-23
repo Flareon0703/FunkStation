@@ -1,0 +1,16 @@
+2026-12-23T12:43:51Z [themes] rendered EmulationStation theme for funkstation-neon at /userdata/themes/funkstation
+2026-12-23T12:43:52Z [themes] applied theme funkstation-neon
+2026-12-23T12:43:56Z [themes] rendered EmulationStation theme for funkstation-neon at /userdata/themes/funkstation
+2026-12-23T12:59:36Z [themes] rendered EmulationStation theme for funkstation-neon at /userdata/themes/funkstation
+2026-12-23T12:59:36Z [themes] applied theme funkstation-neon
+2026-12-23T12:59:40Z [themes] rendered EmulationStation theme for funkstation-neon at /userdata/themes/funkstation
+2026-12-23T13:00:17Z [themes] rendered EmulationStation theme for funkstation-neon at /userdata/themes/funkstation
+2026-12-23T14:53:40Z [themes] rendered EmulationStation theme for funkstation-neon at /userdata/themes/funkstation
+2026-12-23T14:55:33Z [music] daemon could not start mpv: mpv did not open its control socket
+2026-12-23T15:08:19Z [themes] rendered EmulationStation theme for funkstation-neon at /userdata/themes/funkstation
+2026-12-23T15:08:19Z [themes] applied theme funkstation-neon
+2026-12-23T15:08:29Z [themes] rendered EmulationStation theme for funkstation-neon at /userdata/themes/funkstation
+2026-12-23T15:11:06Z [launch] launch start mod=neon-pulse version=v1 engine=funkengine song=- argv=/userdata/funkstation/bin/fs-engine --mod /userdata/funkstation/mods/neon-pulse/versions/v1/payload --home /userdata/funkstation/saves/neon-pulse/home --save-dir /userdata/funkstation/saves/neon-pulse
+2026-12-23T15:15:08Z [launch] launch end mod=neon-pulse exit=0 started=2026-12-23T15:11:06+00:00 (HOME=/userdata/funkstation/saves/neon-pulse/home)
+2026-12-23T15:18:05Z [launch] launch start mod=neon-pulse version=v1 engine=funkengine song=- argv=/userdata/funkstation/bin/fs-engine --mod /userdata/funkstation/mods/neon-pulse/versions/v1/payload --home /userdata/funkstation/saves/neon-pulse/home --save-dir /userdata/funkstation/saves/neon-pulse
+2026-12-23T15:21:39Z [launch] launch end mod=neon-pulse exit=0 started=2026-12-23T15:18:05+00:00 (HOME=/userdata/funkstation/saves/neon-pulse/home)

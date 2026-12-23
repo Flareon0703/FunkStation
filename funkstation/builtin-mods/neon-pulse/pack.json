@@ -1,0 +1,31 @@
+{
+  "format": "funkpack",
+  "format_version": 1,
+  "id": "neon-pulse",
+  "name": "Neon Pulse",
+  "creator": "FunkStation Originals",
+  "version": "1.0.0",
+  "engine_version": "0.1.0",
+  "description": "Original FunkStation demo mod. One original instrumental with two hand-authored charts (Normal and Hard). Built to show the full loop: library, launch, gameplay, saves and results.",
+  "cover": "cover.png",
+  "songs": [
+    {
+      "id": "neon-pulse",
+      "title": "Neon Pulse",
+      "artist": "FunkStation Originals",
+      "bpm": 120,
+      "audio": "audio/neon-pulse.wav",
+      "chart": "charts/neon-pulse-normal.json",
+      "duration_ms": 36000
+    },
+    {
+      "id": "neon-pulse-hard",
+      "title": "Neon Pulse (Hard)",
+      "artist": "FunkStation Originals",
+      "bpm": 120,
+      "audio": "audio/neon-pulse.wav",
+      "chart": "charts/neon-pulse-hard.json",
+      "duration_ms": 36000
+    }
+  ]
+}

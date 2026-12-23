@@ -1,0 +1,21 @@
+{
+  "name": "FunkStation Neon",
+  "version": "0.1.0",
+  "description": "Default FunkStation theme: neon purple, pink and cyan graffiti glow.",
+  "palette": {
+    "background": "#0b0614",
+    "background2": "#1c0c3a",
+    "primary": "#ff3fb4",
+    "secondary": "#35e7ff",
+    "pink": "#ff6ad5",
+    "blue": "#3a6bff",
+    "text": "#f6f0ff",
+    "muted": "#a594d6",
+    "accent": "#ffd166"
+  },
+  "layout": "classic",
+  "transition": "fade",
+  "background": "art/bg.png",
+  "logo": "art/logo.png",
+  "startup_art": "art/startup.png"
+}

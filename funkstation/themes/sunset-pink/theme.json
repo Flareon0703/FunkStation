@@ -1,0 +1,21 @@
+{
+  "name": "Sunset Pink",
+  "version": "0.1.0",
+  "description": "Warm magenta, plum and amber neon for late-night sets.",
+  "palette": {
+    "background": "#140814",
+    "background2": "#3a1030",
+    "primary": "#ff7a3d",
+    "secondary": "#ffd166",
+    "pink": "#ff4f9a",
+    "blue": "#7a4bff",
+    "text": "#fff4ea",
+    "muted": "#d3a9b8",
+    "accent": "#ffd166"
+  },
+  "layout": "classic",
+  "transition": "fade",
+  "background": "art/bg.png",
+  "logo": "art/logo.png",
+  "startup_art": "art/startup.png"
+}

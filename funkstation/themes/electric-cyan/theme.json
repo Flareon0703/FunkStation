@@ -1,0 +1,21 @@
+{
+  "name": "Electric Cyan",
+  "version": "0.1.0",
+  "description": "Cool cyan and electric blue theme with lime accents.",
+  "palette": {
+    "background": "#03101a",
+    "background2": "#072a3d",
+    "primary": "#22e3ff",
+    "secondary": "#4f8bff",
+    "pink": "#7cf7ff",
+    "blue": "#2b6dff",
+    "text": "#eefaff",
+    "muted": "#8fb8cc",
+    "accent": "#b6ff5c"
+  },
+  "layout": "classic",
+  "transition": "fade",
+  "background": "art/bg.png",
+  "logo": "art/logo.png",
+  "startup_art": "art/startup.png"
+}

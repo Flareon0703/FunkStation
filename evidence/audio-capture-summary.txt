@@ -1,0 +1,22 @@
+FunkStation Alpha v0.1.0-alpha - VM audio capture summary
+=======================================================
+Device: QEMU HDA (intel-hda + hda-duplex), captured by QEMU to a WAV file.
+Date: 2026-12-23 (test VM, x86-64, QEMU TCG, Batocera 44 base).
+
+Capture format: 44.1 kHz, 16-bit, stereo PCM, 1140 s total.
+Non-silent 20 s windows: 45 of 57 (peak amplitude above 0.02 full scale).
+Maximum peak: 0.964 full scale.
+
+Sound was captured in these parts of the session:
+  - Batocera boot and EmulationStation sounds (0-340 s).
+  - EmulationStation menu navigation (480-740 s).
+  - FunkEngine song select and Neon Pulse gameplay (about 560-740 s;
+    RMS 0.10-0.19 full scale in the gameplay window).
+  - Results and return to EmulationStation (820-1120 s).
+
+Limits of this evidence:
+  - This shows that FunkStation, EmulationStation and FunkEngine sent audio
+    to the virtual HDA device. It does not test physical speakers, HDMI
+    audio, Bluetooth or a real sound card.
+  - Menu music was not verified in the daemon (mpv) path in the VM.
+  - The raw 201 MB capture was deleted after this summary was written.

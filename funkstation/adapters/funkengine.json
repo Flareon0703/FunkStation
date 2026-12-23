@@ -1,0 +1,65 @@
+{
+  "engine_id": "funkengine",
+  "display_name": "FunkEngine",
+  "engine_version": "0.1.0",
+  "description": "FunkEngine is FunkStation's own original rhythm engine for the FunkPack format. It is bundled with FunkStation, needs no third-party assets and stores one best score per song in the mod's isolated save folder.",
+  "supported_os": [
+    "linux"
+  ],
+  "supported_arch": [
+    "x86_64"
+  ],
+  "support_status": "bundled and verified (x86-64 VM, 2026-12-23)",
+  "dependencies": [
+    "python3",
+    "pygame-ce 2.5.8 (bundled manylinux wheel)",
+    "SDL2 / SDL2_mixer (bundled in the wheel)",
+    "OpenGL/GLES via SDL2"
+  ],
+  "launch": {
+    "executable": "bin/fs-engine",
+    "args": [
+      "--mod",
+      "{mod_dir}",
+      "--home",
+      "{home}",
+      "--save-dir",
+      "{save_dir}"
+    ]
+  },
+  "optional_song_args": [
+    "--song",
+    "{song}"
+  ],
+  "mod_formats": [
+    "funkpack"
+  ],
+  "detection_signatures": [
+    "pack.json with format=funkpack",
+    "charts/*.json",
+    "audio/*.wav|ogg"
+  ],
+  "save_locations": [
+    "{save_dir} (per-mod: saves/<mod_id>/scores.json)",
+    "{home}/.local/share/funkengine"
+  ],
+  "config_locations": [
+    "{mod_dir}/pack.json",
+    "{data_root}/settings/engines.json"
+  ],
+  "known_limitations": [
+    "Plays FunkPack mods only (original format, not Psych Engine or Codename Engine mods).",
+    "One-player, four-key keyboard/controller play; no opponent charts, vocals or story mode.",
+    "Fullscreen is verified under Batocera's labwc/Wayland session in QEMU; physical GPUs are untested."
+  ],
+  "provenance": {
+    "author": "FunkStation project",
+    "url": "https://github.com/Flareon0703/FunkStation",
+    "licence": "GPL-3.0-or-later (FunkStation code); pygame-ce is LGPL-2.1",
+    "redistribution": "bundled with FunkStation (original code and original demo assets only)",
+    "verified": true
+  },
+  "demo": {
+    "mod_id": "neon-pulse"
+  }
+}

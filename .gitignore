@@ -1,0 +1,31 @@
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Local virtual environments and build scratch
+.venv/
+venv/
+build/
+dist/
+*.tmp
+*.log
+
+# Local tool state
+.freebuff/
+
+# Never commit disk images or large build output
+*.img
+*.qcow2
+*.part-*
+*.wav.part
+audio.wav
+
+# Bundled runtime for the image (42 MB; rebuilt by tools/fetch-vendor or pip download, see BUILDING.md)
+funkstation/vendor/
+
+# VM log files are evidence and stay in git
+!evidence/vm-logs/*.log
+
+# Owner-supplied visual reference: rights unclear, not published in the public repo
+docs/reference/boot-sequence/*.gif

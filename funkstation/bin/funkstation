@@ -1,0 +1,13 @@
+#!/bin/sh
+# FunkStation command line entry point.
+set -eu
+SELF_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+ROOT=$(CDPATH= cd -- "$SELF_DIR/.." && pwd)
+export FUNKSTATION_APP="${FUNKSTATION_APP:-$ROOT}"
+export FUNKSTATION_ROOT="${FUNKSTATION_ROOT:-/userdata/funkstation}"
+if [ -d "$ROOT/vendor/site-packages" ]; then
+    export PYTHONPATH="$ROOT/vendor/site-packages:$ROOT/lib${PYTHONPATH:+:$PYTHONPATH}"
+else
+    export PYTHONPATH="$ROOT/lib${PYTHONPATH:+:$PYTHONPATH}"
+fi
+exec python3 -m funkstation.cli "$@"
