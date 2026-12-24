@@ -21,7 +21,7 @@ dist/
 *.wav.part
 audio.wav
 
-# Bundled runtime for the image (42 MB; rebuilt by tools/fetch-vendor or pip download, see BUILDING.md)
+# Bundled runtime for the image (42 MB; see BUILDING.md)
 funkstation/vendor/
 
 # VM log files are evidence and stay in git

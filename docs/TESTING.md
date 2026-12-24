@@ -20,7 +20,7 @@ python -m unittest discover -s tests -v
 
 What the suite covers: archive safety, mod import/detection/versions/verify/
 repair/uninstall, seeding, favourites, collections, engine adapters and archive
-install, EnulationStation system XML, tokens, gamelists, recent ordering, ES
+install, EmulationStation system XML, tokens, gamelists, recent ordering, ES
 favourite merge, Desktop Mode port toggle, theme validation/apply/import,
 music library/playlists, GameBanana mapping and download refusal, backup/
 restore/recover/selfcheck/diagnostics, FunkEngine pack/chart/judgement/headless

@@ -51,8 +51,8 @@ licensed third-party software listed in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.m
   mod payload is intact.
 - The QEMU virtual sound card captured non-silent audio, including during
   gameplay (`evidence/audio-capture-summary.txt`).
-- The **release qcow2** (the uploaded image file) was booted again in QEMU in
-  snapshot mode: the boot hook ran, EmulationStation showed the FunkStation
+- The joined **release qcow2** (same SHA-256 as the uploaded parts) was
+  booted in QEMU in snapshot mode: the boot hook ran, EmulationStation showed the FunkStation
   carousel, `funkstation selfcheck` passed, and the file checksum did not
   change (`evidence/screenshots/08-release-qcow2-boot.png`,
   `evidence/vm-logs/release-qcow2-boot-check.txt`).

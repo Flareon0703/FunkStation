@@ -9,9 +9,9 @@
 | Area | Priority | Status | Notes |
 | --- | --- | --- | --- |
 | Build system (scripts, assets, manifest) | CRITICAL | PASSED | `tools/build_assets.py`, `tools/write_adapters.py`, `tools/make_manifest.py`, `tools/vm-deploy.sh`. No full Buildroot rebuild: Batocera 44 base + overlay. |
-| Bootable OS | CRITICAL | PASSED (VM) | Batocera 44 x86-64-v3 image boots in QEMU (TCG), boot hook runs, clean poweroff, image produced. The uploaded release qcow2 was booted again in QEMU (snapshot mode) to the FunkStation carousel; selfcheck OK. Not tested on physical hardware or via normal BIOS/UEFI boot. |
+| Bootable OS | CRITICAL | PASSED (VM) | Batocera 44 x86-64-v3 image boots in QEMU (TCG), boot hook runs, clean poweroff, image produced. The joined release qcow2 (same SHA-256 as the uploaded parts) was booted in QEMU (snapshot mode) to the FunkStation carousel; selfcheck OK. Not tested on physical hardware or via normal BIOS/UEFI boot. |
 | Gaming Mode frontend | CRITICAL | PASSED (VM) | Six systems in `es_systems_custom.cfg`; carousel, FNF Engines list and theme render in EmulationStation (screenshots in `evidence/screenshots/`). ES displays systems alphabetically. |
-| Persistent storage | CRITICAL | PASSED (VM) | Data in `/userdata/funkstation` (ext4 on the image); library, saves, settings persisted across reboot; self-check OK after reboot. |
+| Persistent storage | CRITICAL | PASSED (VM) | Data in `/userdata/funkstation` (ext4 on the image); theme, systems, mod and library persisted across reboot (14:50 UTC); best score saved after the reboot and present in the image; self-check OK after reboot. |
 | Real FNF engine (FunkEngine) | CRITICAL | PASSED (VM) | Song select, gameplay, results, best-score save, exit 0, launched from EmulationStation. |
 | Mod launching from frontend | CRITICAL | PASSED (VM) | `fnfengines/funkengine.funkengine` → `funkstation es-engine` → `launch_mod("neon-pulse")`. External engine launch: NOT TESTED (no binaries bundled). |
 | Mod manager | HIGH | PASSED (tests + VM seed) | Import, edit, versions, verify, repair, uninstall, favourites, collections. Unit tests pass. |

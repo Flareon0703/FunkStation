@@ -34,6 +34,21 @@ funkstation/
   app-manifest.json  SHA-256 of every app file (except vendor/)
 ```
 
+`funkstation/vendor/` (42 MB) is not in the repository. To get it, unpack
+`SOURCE-funkstation-v0.1.0-alpha.tar.gz` from the release, or rebuild it:
+
+```
+pip install pygame-ce==2.5.8    # host tests only (Python 3.12 on Windows)
+# for the image (x86-64 Linux, Python 3.14):
+pip download pygame-ce==2.5.8 --only-binary=:all: --no-deps \
+  --platform manylinux2014_x86_64 --python-version 3.14 --implementation cp --abi cp314 \
+  -d funkstation/vendor
+unzip -q funkstation/vendor/pygame_ce-2.5.8-*.whl -d funkstation/vendor/site-packages
+```
+
+`tools/vm-deploy.sh` leaves out the wheel and `pygame/tests` and `pygame/docs`
+when it copies the folder to the VM.
+
 Regenerate the generated parts when you change their sources:
 
 ```

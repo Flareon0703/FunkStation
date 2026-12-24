@@ -14,7 +14,7 @@ Release assets:
 | --- | --- |
 | `funkstation-alpha-v0.1.0.qcow2.part-aa`, `.part-ab`, `.part-ac` | Compressed qcow2 image (18.5 GiB virtual disk), split below 2 GiB per part |
 | `SHA256SUMS` | SHA-256 of the joined qcow2, of each part and of the source archive |
-| `SOURCE-funkstation-v0.1.0-alpha.tar.gz` | Copy of the `funkstation/` application folder as installed in the image |
+| `SOURCE-funkstation-v0.1.0-alpha.tar.gz` | Copy of the `funkstation/` application folder with the bundled pygame-ce runtime (also includes the wheel and pygame's tests/docs; the image copy leaves those out) |
 
 1. Download all parts into one folder.
 2. Join and check:
@@ -36,9 +36,11 @@ Release assets:
    Expect a **slow first boot** under TCG (the Alpha test needed more than ten
    minutes); KVM is much faster.
 
-4. First boot: Batocera expands and prepares `/userdata`, the boot hook
-   `fs-boot.sh` runs first-run, and EmulationStation starts with the FunkStation
-   theme.
+4. Boot: the release image already has a prepared `/userdata` with FunkStation
+   installed, so Batocera does not need to expand or prepare it. At each boot
+   the hook `fs-boot.sh` runs `funkstation sync` (it runs `first-run` only when
+   `settings/theme.json` is missing, for example on a fresh manual install).
+   EmulationStation starts with the FunkStation theme.
 
 5. Play the demo: **FNF Engines → FunkEngine 0.1.0 → Neon Pulse → Enter**.
    In gameplay press **D F J K** or the **arrow keys**; **Esc** stops the song

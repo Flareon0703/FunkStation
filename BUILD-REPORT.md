@@ -1,6 +1,7 @@
 # FunkStation — Build Report
 
-**Date:** 2026-12-23
+**Built:** 2026-12-23
+**Published:** 2026-12-24
 **Version:** 0.1.0-alpha
 **Cost:** £0.00 (see `COST-REPORT.md`)
 **Repository:** <https://github.com/Flareon0703/FunkStation>
@@ -66,10 +67,12 @@ Uploaded to the GitHub pre-release `v0.1.0-alpha`:
 | `SOURCE-funkstation-v0.1.0-alpha.tar.gz` | 39,704,443 | `fc5577da55f6ac2939b5f5b4195c586c2dfc29e2118e1aa37f68e7ff11847323` |
 | `SHA256SUMS` | 517 | `516dfee54fc8091ac4d9cd558ff737de0463da7205fd48dbddd67507baad93e7` (lists the joined qcow2, the 3 parts and the source archive) |
 
-The source archive is `tar -czf` of `funkstation/` without `__pycache__`. The
-repository excludes `funkstation/vendor/` (42 MB pygame-ce wheel and extracted
-site-packages); the source archive includes it because it matches the
-installed app folder.
+The source archive is `tar -czf` of `funkstation/` without `__pycache__`.
+The repository excludes `funkstation/vendor/` (42 MB pygame-ce wheel and
+extracted site-packages). The source archive includes the full `vendor/`
+folder (wheel, site-packages, and pygame's tests and docs); the copy in the
+image has the same app code, but `tools/vm-deploy.sh` leaves out the wheel and
+`pygame/tests` and `pygame/docs`.
 
 How to join and check:
 
@@ -95,7 +98,9 @@ sha256sum funkstation-alpha-v0.1.0.qcow2
 - Library updated: `Compatibility: launched`, `Play count: 2`, Recent entry
   `neon-pulse.funkrecent`, gamelist written, best score saved at
   `/userdata/funkstation/saves/neon-pulse/scores/neon-pulse-neon-pulse.json`.
-- Reboot: settings, save and library persisted; `funkstation selfcheck` OK.
+- Reboot (14:50 UTC): theme, systems, mod and library persisted;
+  `funkstation selfcheck` OK. The best score was saved by the next run at
+  15:20 UTC, after the reboot, and is in the image.
 - Audio: QEMU HDA capture non-silent in 45 of 57 windows, peak 0.964, gameplay
   RMS 0.10–0.19 (`evidence/audio-capture-summary.txt`).
 
@@ -105,12 +110,14 @@ sha256sum funkstation-alpha-v0.1.0.qcow2
   GitHub CLI (`gh`) as account `Flareon0703`.
 - Tag `v0.1.0-alpha`, pre-release `v0.1.0-alpha` with the five assets above and
   the release notes from `docs/RELEASE-NOTES-v0.1.0-alpha.md`.
+- After publication, docs-only accuracy fixes were pushed to `main`; the tag
+  `v0.1.0-alpha` stays at `bdfd738` (tested app code and assets unchanged).
 - Repository contents: source, docs, tests, tools, evidence and this report.
   The repository has no disk image (the image is split into release assets
   only), no vendor runtime (`funkstation/vendor/`, 42 MB) and no owner-supplied
   reference GIF (`docs/reference/boot-sequence/*.gif`, rights unclear, kept
-  out of the public repository). The source archive asset includes
-  `funkstation/vendor/` because it matches the installed app folder.
+  out of the public repository). The source archive asset includes the full
+  `funkstation/vendor/` folder.
 - See section 6 for the upload log.
 
 ## 6. Release upload log
@@ -127,7 +134,7 @@ All five assets were uploaded to the draft release with `gh release upload`
 | `funkstation-alpha-v0.1.0.qcow2.part-ac` | 22:21:37 | matches local SHA-256 |
 
 The draft release was then published as pre-release `v0.1.0-alpha` (tag
-`v0.1.0-alpha` on `main`).
+`v0.1.0-alpha` on `main`) on 2026-12-24 at 10:50 UTC.
 
 ## 7. Known gaps at release time
 

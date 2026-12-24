@@ -3,9 +3,10 @@
 All notable changes to FunkStation. Format based on Keep a Changelog.
 Versions use `MAJOR.MINOR.PATCH` with an alpha/beta suffix while pre-release.
 
-## [0.1.0-alpha] - 2026-12-23
+## [0.1.0-alpha] - 2026-12-24
 
-First public alpha. Built and tested the same day on one QEMU x86-64-v3 VM.
+First public alpha. Built and tested on 2026-12-23 on one QEMU x86-64-v3 VM;
+published 2026-12-24.
 
 ### Added
 

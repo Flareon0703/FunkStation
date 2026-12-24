@@ -1,6 +1,6 @@
 # FunkStation v0.1.0-alpha — release notes
 
-**Release date:** 2026-12-23
+**Release date:** 2026-12-24 (image built and assets uploaded 2026-12-23)
 **Type:** pre-release (alpha), public
 **Cost:** £0.00
 
@@ -15,7 +15,7 @@ data-only themes, a GameBanana browser and an optional KDE Plasma Desktop Mode.
 | --- | --- | --- |
 | `funkstation-alpha-v0.1.0.qcow2.part-aa`, `.part-ab`, `.part-ac` | 3 parts (1800 MiB, 1800 MiB, 711 MiB) | Compressed qcow2 disk image, 18.5 GiB virtual disk (Batocera 44 x86-64-v3 + FunkStation overlay). Join with `cat funkstation-alpha-v0.1.0.qcow2.part-* > funkstation-alpha-v0.1.0.qcow2`. |
 | `SHA256SUMS` | small | SHA-256 checksums of the joined qcow2, of each part and of the source archive. |
-| `SOURCE-funkstation-v0.1.0-alpha.tar.gz` | 38 MiB | Copy of the `funkstation/` application folder as installed in the image (with the bundled pygame-ce runtime). |
+| `SOURCE-funkstation-v0.1.0-alpha.tar.gz` | 38 MiB | Copy of the `funkstation/` application folder with the bundled pygame-ce runtime (also includes the wheel and pygame's tests/docs; the image copy leaves those out). |
 
 The source code is in this repository (tag `v0.1.0-alpha`).
 

@@ -124,8 +124,11 @@ Sequence: selected **FunkEngine 0.1.0** in FNF Engines, pressed Enter.
 
 ### 2.6 Persistence and integrity — PASSED
 
-- The VM was powered off cleanly and rebooted once. After the reboot the
-  Batocera/FunkStation state was still present (theme, systems, mod, saves).
+- The VM was powered off cleanly and rebooted once (reboot 14:50 UTC, 15:50
+  CET, `evidence/vm-logs/boot.log`). After the reboot the theme, systems, mod
+  and library were still present. The best score file was written by the
+  second Neon Pulse run **after** the reboot (15:20 UTC, `evidence/saves/`,
+  `evidence/vm-logs/launch.log`) and is in the powered-off image.
 - On the VM: `funkstation selfcheck` → `FunkStation self-check: OK`,
   `App files checked: 77 (missing 0, modified 0)`, `Mod neon-pulse: OK`.
   The VM's `app-manifest.json` SHA-256 prefix `7f3ca78c3167dcc8` matched the
