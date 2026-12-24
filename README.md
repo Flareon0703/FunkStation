@@ -51,6 +51,11 @@ licensed third-party software listed in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.m
   mod payload is intact.
 - The QEMU virtual sound card captured non-silent audio, including during
   gameplay (`evidence/audio-capture-summary.txt`).
+- The **release qcow2** (the uploaded image file) was booted again in QEMU in
+  snapshot mode: the boot hook ran, EmulationStation showed the FunkStation
+  carousel, `funkstation selfcheck` passed, and the file checksum did not
+  change (`evidence/screenshots/08-release-qcow2-boot.png`,
+  `evidence/vm-logs/release-qcow2-boot-check.txt`).
 
 **Not verified (honest list):**
 
@@ -66,7 +71,7 @@ licensed third-party software listed in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.m
 - Menu music playback through the mpv daemon, and Desktop Mode installation in
   the Alpha VM (Desktop Mode was proven in an earlier proof-of-concept VM, see
   `poc/kde-labwc/RESULT.md`; the installer script itself is untested end to end).
-- Booting the release image through normal BIOS/UEFI firmware (the test VM
+- Booting the release image through normal BIOS/UEFI firmware (both VM runs
   booted the disk with QEMU `-kernel`/`-initrd` taken from the image).
 
 ## Quick start (from the release image)

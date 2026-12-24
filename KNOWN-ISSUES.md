@@ -17,9 +17,12 @@ Issues are grouped by area. "VM" means the QEMU x86-64-v3 test VM.
 4. **Desktop Mode is not installed in the alpha image.** The KDE Plasma rootfs
    installer (`funkstation desktop install`) was not run end to end in the
    Alpha VM. The earlier proof of concept passed (`poc/kde-labwc/RESULT.md`).
-5. **Release image boot method.** The VM test used QEMU `-kernel`/`-initrd`
-   from the image files. A standard BIOS/UEFI boot of the release image was not
-   verified. Under TCG the first boot is slow (about 13 minutes in the test).
+5. **Release image boot method.** The VM test and the release-image boot check
+   both used QEMU `-kernel`/`-initrd` from the Batocera boot files. The release
+   qcow2 did boot to the FunkStation carousel this way (see `BUILD-REPORT.md`),
+   but a standard BIOS/UEFI firmware boot of the release image was not verified.
+   Under TCG the boot is slow (about 13 minutes in the first test, about 10
+   minutes in the release-image check).
 
 ## Medium
 

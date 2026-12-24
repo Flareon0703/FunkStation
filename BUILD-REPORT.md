@@ -17,6 +17,7 @@
 | App manifest | `funkstation/app-manifest.json`: 77 files, SHA-256 prefix `7f3ca78c3167dcc8`; `funkstation selfcheck` on the VM: `OK, 77 files (missing 0, modified 0)` |
 | Unit tests | 35 tests, OK (1 skipped on Windows) — `TEST-REPORT.md` |
 | Image | Compressed qcow2 from the cleanly powered-off raw disk; `qemu-img check`: no errors |
+| Release image check | Release qcow2 parts joined and booted in QEMU (snapshot mode): boot hook OK, `selfcheck` OK (77 files), EmulationStation running, clean `poweroff`, image SHA-256 unchanged (`evidence/vm-logs/release-qcow2-boot-check.txt`) |
 | Code commit | `746bef1` (release notes, docs, CI and this report are in the commits after it up to tag `v0.1.0-alpha`) |
 
 Reproduce with `BUILDING.md` sections 1–4.
@@ -40,11 +41,18 @@ file, and the SHA-256 of the concatenated parts is the same value
 `bc2844…26c6`. `sha256sum -c SHA256SUMS` on the parts reports `OK` for all
 three.
 
-**Boot status of the release file:** the qcow2 was converted from the raw disk
-that passed the VM test, and `qemu-img check` reports no errors. The release
-qcow2 itself was **not booted again** after conversion. The test VM booted the
-raw disk with QEMU `-kernel`/`-initrd`; a standard BIOS/UEFI boot was not
-tested (`KNOWN-ISSUES.md` item 5).
+**Boot status of the release file:** PASSED. The three release parts were
+joined on 2026-12-23; the joined file hash matched `bc2844…26c6`. The release
+qcow2 was booted in QEMU with the same `-kernel`/`-initrd` method as the test
+VM, in snapshot mode (no write to the image file). The boot hook ran
+(`fs-boot start`, `F1 dispatcher mounted`, sync OK, `fs-boot done`),
+`funkstation selfcheck` reported `OK, 77 files (missing 0, modified 0)`, the
+`neon-pulse` mod was OK, and EmulationStation showed the FunkStation carousel
+with 7 games (`evidence/screenshots/08-release-qcow2-boot.png`). The VM powered
+off cleanly; QEMU exit code 0; the host SHA-256 of the qcow2 was unchanged after
+the test. A standard BIOS/UEFI boot was not tested (`KNOWN-ISSUES.md` item 5).
+Log: `evidence/vm-logs/release-qcow2-boot-check.txt`. Script:
+`tools/vm-boot-qcow2.sh`.
 
 ## 3. Release assets
 
@@ -56,7 +64,7 @@ Uploaded to the GitHub pre-release `v0.1.0-alpha`:
 | `funkstation-alpha-v0.1.0.qcow2.part-ab` | 1,887,436,800 | `c363127926ca000f43fabc6e18d0ba69d4aa9c12e30e8a962d5656c70b8f570d` |
 | `funkstation-alpha-v0.1.0.qcow2.part-ac` | 745,537,536 | `8b28d1373b3daf22d1653ec9b29cf5bccb1b0e23f3f16c601b1928918787bf95` |
 | `SOURCE-funkstation-v0.1.0-alpha.tar.gz` | 39,704,443 | `fc5577da55f6ac2939b5f5b4195c586c2dfc29e2118e1aa37f68e7ff11847323` |
-| `SHA256SUMS` | 517 | (lists the joined qcow2, the 3 parts and the source archive) |
+| `SHA256SUMS` | 517 | `516dfee54fc8091ac4d9cd558ff737de0463da7205fd48dbddd67507baad93e7` (lists the joined qcow2, the 3 parts and the source archive) |
 
 The source archive is `tar -czf` of `funkstation/` without `__pycache__`. The
 repository excludes `funkstation/vendor/` (42 MB pygame-ce wheel and extracted
@@ -97,14 +105,29 @@ sha256sum funkstation-alpha-v0.1.0.qcow2
   GitHub CLI (`gh`) as account `Flareon0703`.
 - Tag `v0.1.0-alpha`, pre-release `v0.1.0-alpha` with the five assets above and
   the release notes from `docs/RELEASE-NOTES-v0.1.0-alpha.md`.
-- Source-only repository: no disk image, no vendor runtime and no
-  owner-supplied reference GIF (`docs/reference/boot-sequence/*.gif`, rights
-  unclear, kept out of the public repository and out of the image).
+- Repository contents: source, docs, tests, tools, evidence and this report.
+  The repository has no disk image (the image is split into release assets
+  only), no vendor runtime (`funkstation/vendor/`, 42 MB) and no owner-supplied
+  reference GIF (`docs/reference/boot-sequence/*.gif`, rights unclear, kept
+  out of the public repository). The source archive asset includes
+  `funkstation/vendor/` because it matches the installed app folder.
 - See section 6 for the upload log.
 
 ## 6. Release upload log
 
-<!-- UPLOAD-LOG -->
+All five assets were uploaded to the draft release with `gh release upload`
+(2026-12-23, UTC); GitHub state for each asset is `uploaded`.
+
+| Asset | Upload finished (UTC) | GitHub digest |
+| --- | --- | --- |
+| `SHA256SUMS` | 22:02:44 | `sha256:516dfee54fc8091ac4d9cd558ff737de0463da7205fd48dbddd67507baad93e7` (matches local file) |
+| `SOURCE-funkstation-v0.1.0-alpha.tar.gz` | 22:02:58 | matches local SHA-256 |
+| `funkstation-alpha-v0.1.0.qcow2.part-aa` | 22:10:48 | matches local SHA-256 |
+| `funkstation-alpha-v0.1.0.qcow2.part-ab` | 22:18:36 | matches local SHA-256 |
+| `funkstation-alpha-v0.1.0.qcow2.part-ac` | 22:21:37 | matches local SHA-256 |
+
+The draft release was then published as pre-release `v0.1.0-alpha` (tag
+`v0.1.0-alpha` on `main`).
 
 ## 7. Known gaps at release time
 
@@ -112,6 +135,8 @@ See `KNOWN-ISSUES.md` (20 items) and `TEST-REPORT.md`. Main points: no physical
 hardware test, no external engine verification, external engines need
 user-supplied archives, live GameBanana and menu music daemon untested, boot
 splash not verified, Desktop Mode installer not run end to end in the Alpha VM,
-baseline x86-64 and Pi 3 not supported yet, release qcow2 not re-booted after
-conversion, results layout fix checked only with a host render
+baseline x86-64 and Pi 3 not supported yet, release qcow2 booted only with
+QEMU `-kernel`/`-initrd` (not a standard BIOS/UEFI boot), gameplay not repeated
+on the release qcow2 (the raw disk from the same build was played), results
+layout fix checked only with a host render
 (`07-results-layout-host-render.png`).

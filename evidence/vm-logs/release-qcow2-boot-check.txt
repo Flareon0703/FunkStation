@@ -1,0 +1,44 @@
+FunkStation 0.1.0-alpha — release qcow2 boot check
+Date: 2026-12-23 (UTC)
+Image: /tmp/fs-build/release/funkstation-alpha-v0.1.0.qcow2 (the exact file that
+was split into the release parts), SHA-256
+bc28442548e0cbf2a043f7a1c34b576ffa7818853fe8d0ed17ead4c8442626c6
+
+How: QEMU 11.2.0 on the Windows 11 host, TCG (2 vCPU, 3 GB RAM, virtio-vga-gl
++ egl-headless), -drive ...format=qcow2,snapshot=on (writes go to a temporary
+overlay, the release file is not changed), booted with
+-kernel boot/vmlinuz -initrd initrd-poc.gz (same method as the Alpha VM test).
+Script: tools/vm-boot-qcow2.sh
+
+Observed (SSH commands on the guest, 22:17-22:21 UTC):
+
+$ tail -5 /userdata/funkstation/logs/boot.log
+== Wed Dec 23 16:26:03 CET 2026 fs-boot done          (earlier test session, persisted)
+== Wed Dec 23 23:13:05 CET 2026 fs-boot start
+F1 dispatcher mounted
+Library, engine and EmulationStation files synchronised.
+== Wed Dec 23 23:13:37 CET 2026 fs-boot done
+
+$ funkstation selfcheck
+FunkStation self-check: OK
+  App files checked: 77 (missing 0, modified 0)
+  Mod neon-pulse: OK
+
+$ pgrep -af emulationstation
+2043 /bin/bash /usr/bin/emulationstation-standalone
+3638 dbus-run-session -- emulationstation --exit-on-reboot-required --resolution 1920 1080 --fullscreen-borderless
+
+$ XDG_RUNTIME_DIR=/run WAYLAND_DISPLAY=wayland-0 grim /tmp/fs-qcow2-boot.png
+(screenshot copied to evidence/screenshots/08-release-qcow2-boot.png: FunkStation
+carousel, FNF ENGINES selected, "7 GAMES", theme and tagline visible, clock 23:18)
+
+$ poweroff
+QEMU exited with code 0 at 22:21:18 UTC.
+
+After the check, on the host:
+$ sha256sum funkstation-alpha-v0.1.0.qcow2
+bc28442548e0cbf2a043f7a1c34b576ffa7818853fe8d0ed17ead4c8442626c6  (unchanged)
+
+Not checked: BIOS/UEFI firmware boot of the qcow2 (both VM runs used
+-kernel/-initrd); gameplay in this release-image run (the gameplay test was
+done in the earlier VM session).

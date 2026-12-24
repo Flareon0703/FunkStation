@@ -149,8 +149,37 @@ Sequence: selected **FunkEngine 0.1.0** in FNF Engines, pressed Enter.
 | GameBanana live network | NOT TESTED | Client verified with a fake transport; the VM had network but live browsing was not run. |
 | Other Games ports | NOT TESTED | The ports list was empty (0 games) in the VM; no port scripts were installed. |
 | Physical hardware, baseline x86-64, ARM64, Pi 3 | NOT TESTED | No hardware available. |
-| Release image boot via BIOS/UEFI | NOT TESTED | The test VM used QEMU `-kernel`/`-initrd` from the image files. |
+| Release image boot via BIOS/UEFI firmware | NOT TESTED | Both VM runs used QEMU `-kernel`/`-initrd` from the image files (see 2.8). |
 | Offline mode | NOT TESTED | No network-dependent path was needed for the demo run. |
+
+### 2.8 Release image boot check — PASSED
+
+After the release files were uploaded, the release qcow2 itself (the file with
+SHA-256 `bc2844…26c6`, from which the three release parts were split) was
+booted in QEMU: TCG, 2 vCPU, 3 GB RAM, `virtio-vga-gl` + `egl-headless`,
+`-snapshot` (temporary overlay, the release file was not written), booted with
+`-kernel boot/vmlinuz -initrd initrd-poc.gz` (script
+`tools/vm-boot-qcow2.sh`). Results:
+
+- Boot hook ran on the release image: guest `boot.log` shows `fs-boot start`,
+  `F1 dispatcher mounted`, `Library, engine and EmulationStation files
+  synchronised.`, `fs-boot done` at 22:13 UTC (the boot.log from the earlier
+  test session was still present, so persistence in the image is intact).
+- `funkstation selfcheck` on the guest: `FunkStation self-check: OK`,
+  `App files checked: 77 (missing 0, modified 0)`, `Mod neon-pulse: OK`.
+- EmulationStation was running (`emulationstation --exit-on-reboot-required
+  --resolution 1920 1080 --fullscreen-borderless`). Screenshot
+  `evidence/screenshots/08-release-qcow2-boot.png`: FunkStation carousel with
+  **FNF ENGINES** selected, `7 GAMES`, theme, tagline and clock visible.
+- `poweroff` on the guest: QEMU exited with code 0 at 22:21:18 UTC.
+- Host `sha256sum` of the release qcow2 after the check: unchanged
+  (`bc28442548e0cbf2a043f7a1c34b576ffa7818853fe8d0ed17ead4c8442626c6`).
+- Time from QEMU start to EmulationStation on screen: about 10 minutes under
+  TCG.
+
+Not part of this check: gameplay (done in the earlier VM session) and
+BIOS/UEFI firmware boot. Raw log excerpts:
+`evidence/vm-logs/release-qcow2-boot-check.txt`.
 
 ## 3. Checks after the last code edits
 

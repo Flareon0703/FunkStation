@@ -28,6 +28,7 @@ The source code is in this repository (tag `v0.1.0-alpha`).
 - Mod record marked `launched`, play count and Recently Played updated.
 - `funkstation selfcheck`: 77 app files match the manifest, demo mod intact.
 - Virtual sound card capture was non-silent, including during gameplay.
+- The joined release qcow2 (same SHA-256 as the uploaded parts) was booted in QEMU (snapshot mode, `-kernel`/`-initrd`): boot hook ran, EmulationStation showed the FunkStation carousel, `funkstation selfcheck` passed, clean poweroff, checksum unchanged.
 - Screenshots, logs, saved score and audio summary are in `evidence/`.
 
 ## Not verified (read before you install)
@@ -39,7 +40,7 @@ The source code is in this repository (tag `v0.1.0-alpha`).
 - Live GameBanana requests; menu music daemon (mpv); boot splash video
   playback; Desktop Mode installation and switching in this VM; baseline
   x86-64; ARM64 / Raspberry Pi 3.
-- Booting the release image through normal BIOS/UEFI firmware (the test VM
+- Booting the release image through normal BIOS/UEFI firmware (both VM runs
   booted the disk with QEMU `-kernel`/`-initrd` from the image files).
 
 ## Known issues in this alpha

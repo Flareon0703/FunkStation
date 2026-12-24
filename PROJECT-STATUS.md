@@ -9,7 +9,7 @@
 | Area | Priority | Status | Notes |
 | --- | --- | --- | --- |
 | Build system (scripts, assets, manifest) | CRITICAL | PASSED | `tools/build_assets.py`, `tools/write_adapters.py`, `tools/make_manifest.py`, `tools/vm-deploy.sh`. No full Buildroot rebuild: Batocera 44 base + overlay. |
-| Bootable OS | CRITICAL | PASSED (VM) | Batocera 44 x86-64-v3 image boots in QEMU (TCG), boot hook runs, clean poweroff, image produced. Not tested on physical hardware or via normal BIOS/UEFI boot. |
+| Bootable OS | CRITICAL | PASSED (VM) | Batocera 44 x86-64-v3 image boots in QEMU (TCG), boot hook runs, clean poweroff, image produced. The uploaded release qcow2 was booted again in QEMU (snapshot mode) to the FunkStation carousel; selfcheck OK. Not tested on physical hardware or via normal BIOS/UEFI boot. |
 | Gaming Mode frontend | CRITICAL | PASSED (VM) | Six systems in `es_systems_custom.cfg`; carousel, FNF Engines list and theme render in EmulationStation (screenshots in `evidence/screenshots/`). ES displays systems alphabetically. |
 | Persistent storage | CRITICAL | PASSED (VM) | Data in `/userdata/funkstation` (ext4 on the image); library, saves, settings persisted across reboot; self-check OK after reboot. |
 | Real FNF engine (FunkEngine) | CRITICAL | PASSED (VM) | Song select, gameplay, results, best-score save, exit 0, launched from EmulationStation. |
@@ -40,8 +40,8 @@
 
 ## Evidence
 
-- `evidence/screenshots/` — 7 PNGs (carousel, FNF Engines list, after launch, song select, gameplay, VM results, results layout host render).
-- `evidence/vm-logs/` — boot.log, launch.log, funkstation.log, library snapshot, music logs.
+- `evidence/screenshots/` — 8 PNGs (carousel, FNF Engines list, after launch, song select, gameplay, VM results, results layout host render, release qcow2 boot).
+- `evidence/vm-logs/` — boot.log, launch.log, funkstation.log, library snapshot, music logs, release qcow2 boot check.
 - `evidence/saves/neon-pulse-neon-pulse.json` — best score saved by FunkEngine in the VM.
 - `evidence/audio-capture-summary.txt` — QEMU HDA capture analysis.
 - `TEST-REPORT.md` — commands run and results.
