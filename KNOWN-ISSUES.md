@@ -17,12 +17,15 @@ Issues are grouped by area. "VM" means the QEMU x86-64-v3 test VM.
 4. **Desktop Mode is not installed in the alpha image.** The KDE Plasma rootfs
    installer (`funkstation desktop install`) was not run end to end in the
    Alpha VM. The earlier proof of concept passed (`poc/kde-labwc/RESULT.md`).
-5. **Release image boot method.** The VM test and the release-image boot check
-   both used QEMU `-kernel`/`-initrd` from the Batocera boot files. The release
-   qcow2 did boot to the FunkStation carousel this way (see `BUILD-REPORT.md`),
-   but a standard BIOS/UEFI firmware boot of the release image was not verified.
-   Under TCG the boot is slow (about 13 minutes in the first test, about 10
-   minutes in the release-image check).
+5. **Release image firmware boot: tested in QEMU only.** BIOS (SeaBIOS) and
+   UEFI (OVMF 2025.02, 4 MB pflash code + `OVMF_VARS_4M.fd` template) boots of
+   the release qcow2 reached EmulationStation with the FunkStation theme and passed
+   `funkstation selfcheck` on 2026-12-24 (`BUILD-REPORT.md` section 2).
+   Physical motherboards, other firmware implementations, Secure Boot on real
+   hardware and UEFI boot with other OVMF builds were not tested. Under TCG
+   the boot is slow (8–20 minutes to EmulationStation). QEMU needs a
+   GL-capable display backend: non-GL `virtio-vga` shows the boot splash, then
+   labwc exits because there is no EGL renderer.
 
 ## Medium
 
@@ -42,9 +45,11 @@ Issues are grouped by area. "VM" means the QEMU x86-64-v3 test VM.
 9. **Menu music daemon not verified in the VM.** `funkstation music start`
    (mpv over a UNIX socket) and suspend/resume on game launch are implemented
    and unit-tested only for the library side.
-10. **Boot splash video and startup animation not observed.** `splash.mp4`
-    (7 s H.264), `boot-logo.png` and per-theme startup art are installed in
-    `/userdata/splash`, but playback at boot was not verified.
+10. **Boot splash video not fully verified.** Batocera's boot splash and the
+    FunkStation startup splash ("POWERED BY FUNKSTATION") appeared during the
+    non-GL UEFI probe (`evidence/screenshots/12-uefi-boot-splash-nongl.png`),
+    but `splash.mp4` (7 s H.264) playback, timing and `boot-logo.png` were not
+    verified.
 11. **Controllers not tested.** Keyboard only (D/F/J/K or arrow keys, Enter,
     Esc). Gamepad mapping for EmulationStation comes from Batocera; FunkEngine
     itself listens to keyboard events only.
@@ -68,9 +73,9 @@ Issues are grouped by area. "VM" means the QEMU x86-64-v3 test VM.
     adapters use the default cover.
 17. **Audio evidence is from the virtual HDA capture only.** No physical or
     HDMI audio test.
-18. **First boot under QEMU TCG is slow** (about 13 minutes to EmulationStation;
-    `fs-boot.sh` alone took about 5 minutes in the slow VM). KVM is expected to
-    be much faster but was not measured on this laptop.
+18. **First boot under QEMU TCG is slow** (8–20 minutes to EmulationStation in
+    the Alpha runs; `fs-boot.sh` alone took about 1–5 minutes). KVM is expected
+    to be much faster but was not measured on this laptop.
 19. **`test_copy_tree_safe_rejects_symlink` is skipped on Windows** without
     Administrator rights; it runs on Linux.
 20. **Only one theme is rendered at a time.** Changing the theme needs

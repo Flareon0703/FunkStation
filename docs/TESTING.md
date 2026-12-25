@@ -78,9 +78,31 @@ bash -n tools/vm-deploy.sh funkstation/bin/fs-boot.sh funkstation/bin/fs-f1.sh
 - The QEMU WAV audio capture has a placeholder RIFF size header; parse the PCM
   after the `data` chunk instead of using Python's `wave` module.
 
+### Firmware boot check (release image)
+
+`bash tools/vm-boot-qcow2-firmware.sh bios` and `... uefi` boot the release
+qcow2 through normal firmware in snapshot mode (no `-kernel`/`-initrd`). The
+script expects the Alpha work layout (`$T/qemu/qemu-system-x86_64.exe`, QEMU
+11.2.0 Windows build); set `T`, `IMG`, `OVMF_CODE` and `OVMF_VARS` for other
+layouts.
+
+- BIOS uses QEMU's default SeaBIOS and a virtio-blk disk with `-machine q35`.
+- UEFI needs two pflash drives: the OVMF 4 MB code file (`OVMF_CODE_4M.fd`,
+  3.65 MB, read-only) and a fresh copy of the matching `OVMF_VARS_4M.fd`
+  template (540,672 bytes, writable). The Alpha check used Debian `ovmf`
+  2025.02. QEMU 11.2.0's Windows installer has no x86 vars template, and its
+  bundled `edk2-x86_64-code.fd` (DEBUG build) aborted with a blank vars file
+  and page-faulted with the Debian vars file.
+- Keep `virtio-vga-gl` + `egl-headless` (or `-display gtk,gl=on`). Without a
+  GL renderer labwc exits and EmulationStation does not start; QEMU VNC cannot
+  show the `virtio-vga-gl` output. Take guest screenshots with `grim` over SSH
+  (`XDG_RUNTIME_DIR=/run WAYLAND_DISPLAY=wayland-0`).
+- First boot to EmulationStation under TCG took 8–20 minutes.
+
 ## What was not tested
 
 See `TEST-REPORT.md` section 2.7 and `KNOWN-ISSUES.md`: physical hardware,
-external engines, live GameBanana, menu music daemon, boot video, Desktop Mode
-in the Alpha VM, controllers, baseline x86-64, ARM64/Pi 3, BIOS/UEFI boot of
-the release image.
+other BIOS/UEFI firmware implementations, external engines, live GameBanana,
+menu music daemon, boot video, Desktop Mode in the Alpha VM, controllers,
+baseline x86-64, ARM64/Pi 3. (BIOS and UEFI boot of the release image were
+tested in QEMU afterwards; see sections 2.9 and 2.10 of `TEST-REPORT.md`.)

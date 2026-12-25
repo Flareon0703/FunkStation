@@ -56,12 +56,23 @@ licensed third-party software listed in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.m
   carousel, `funkstation selfcheck` passed, and the file checksum did not
   change (`evidence/screenshots/08-release-qcow2-boot.png`,
   `evidence/vm-logs/release-qcow2-boot-check.txt`).
+- The same release qcow2 boots through **normal BIOS and UEFI firmware** in
+  QEMU (SeaBIOS q35, and OVMF 2025.02 with 4 MB pflash code +
+  `OVMF_VARS_4M.fd` template), with no `-kernel`/`-initrd`: both reached EmulationStation with
+  the FunkStation theme, `funkstation selfcheck` passed, the guest powered off
+  cleanly and the image SHA-256 was unchanged
+  (`evidence/screenshots/09-release-qcow2-bios-boot.png`,
+  `evidence/screenshots/10-release-qcow2-uefi-boot.png`,
+  `evidence/vm-logs/release-qcow2-bios-boot-check.txt`,
+  `evidence/vm-logs/release-qcow2-uefi-boot-check.txt`). The QEMU command
+  needs a GL-capable display (`virtio-vga-gl` with `-display gtk,gl=on` or
+  `-display egl-headless`); VNC cannot show the GL screen.
 
 **Not verified (honest list):**
 
 - Physical hardware (real GPU, sound card, HDMI audio, controllers, TV).
 - Baseline x86-64 (non-v3) CPUs, ARM64 and Raspberry Pi 3.
-- Boot splash video (`splash.mp4`) and startup animation playback.
+- Boot splash video (`splash.mp4`) playback and startup animation timing (the Batocera and FunkStation startup splash screens were seen during a non-GL UEFI probe: `evidence/screenshots/12-uefi-boot-splash-nongl.png`).
 - A separate FNF Mods list screenshot after the final frontend fix (the game list
   with Neon Pulse was seen in the grouped test run; the final screenshots show
   the FNF Engines list).
@@ -71,8 +82,9 @@ licensed third-party software listed in [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.m
 - Menu music playback through the mpv daemon, and Desktop Mode installation in
   the Alpha VM (Desktop Mode was proven in an earlier proof-of-concept VM, see
   `poc/kde-labwc/RESULT.md`; the installer script itself is untested end to end).
-- Booting the release image through normal BIOS/UEFI firmware (both VM runs
-  booted the disk with QEMU `-kernel`/`-initrd` taken from the image).
+- Physical BIOS/UEFI firmware (BIOS and UEFI boot were tested only in QEMU
+  with SeaBIOS and OVMF; Secure Boot on real hardware, other firmware
+  implementations and real motherboards were not tested).
 
 ## Quick start (from the release image)
 

@@ -1,0 +1,38 @@
+FunkStation 0.1.0-alpha — non-GL UEFI probe note (2026-12-24)
+Run: QEMU 11.2.0, OVMF (Debian OVMF_CODE_4M.fd + OVMF_VARS_4M.fd), q35, TCG,
+release qcow2 in snapshot mode, -device virtio-vga (no GL) with
+-display vnc=127.0.0.1:2,websocket=5702, and an OVMF debugcon log at 0x402.
+
+Result: the firmware, shim, GRUB and the Batocera kernel booted. The guest
+accepted SSH at 23:38:06 UTC and the boot hook ran: fs-boot start 00:38:41 CET
+(23:38:41 UTC), F1 dispatcher mounted, sync OK, fs-boot done 00:39:18 CET
+(23:39:18 UTC). VNC screenshots showed the Batocera boot splash, then the
+FunkStation startup splash "POWERED BY FUNKSTATION"
+(evidence/screenshots/12-uefi-boot-splash-nongl.png), then black. The display
+went black because labwc exited and EmulationStation never started.
+
+$ /userdata/system/logs/display.log (excerpt, last lines)
+Only one GPU detected in the system
+Splash: Selected DRM connector: Virtual-1
+labwc adaptive sync: yes
+Using default stable GLES2 renderer fallback.
+labwc HDR: no
+Starting Labwc with keyboard layout: us
+Wayland compositor not ready. Exiting gracefully.
+Wayland compositor not ready. Exiting gracefully.
+Wayland compositor not ready. Exiting gracefully.
+
+$ /var/log/labwc.log (excerpt, last error lines)
+[ERROR] [EGL] command: eglQueryDevicesEXT, error: EGL_BAD_ALLOC (0x3003), message: "EGL_BAD_ALLOC error: In eglQueryDevicesEXT: Failed to allocate device list."
+[ERROR] [EGL] command: eglInitialize, error: EGL_NOT_INITIALIZED (0x3001), message: "DRI2: failed to create screen"
+[ERROR] [render/egl.c:269] Failed to initialize EGL
+[ERROR] [render/egl.c:611] Failed to initialize EGL context
+[ERROR] [render/gles2/renderer.c:499] Could not initialize EGL
+[ERROR] [render/vulkan/vulkan.c:265] Could not retrieve physical devices: ERROR_INITIALIZATION_FAILED (-3)
+[ERROR] [render/wlr_renderer.c:279] Could not initialize renderer
+[ERROR] [../src/server.c:564] unable to create renderer
+
+Conclusion: the non-GL display is a QEMU display limit, not a firmware failure;
+labwc needs an EGL renderer. QEMU VNC also cannot show virtio-vga-gl output.
+The passing UEFI check used virtio-vga-gl + egl-headless. The probe VM was
+powered off cleanly (QEMU exit code 0).

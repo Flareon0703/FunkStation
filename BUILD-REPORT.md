@@ -18,7 +18,7 @@
 | App manifest | `funkstation/app-manifest.json`: 77 files, SHA-256 prefix `7f3ca78c3167dcc8`; `funkstation selfcheck` on the VM: `OK, 77 files (missing 0, modified 0)` |
 | Unit tests | 35 tests, OK (1 skipped on Windows) — `TEST-REPORT.md` |
 | Image | Compressed qcow2 from the cleanly powered-off raw disk; `qemu-img check`: no errors |
-| Release image check | Release qcow2 parts joined and booted in QEMU (snapshot mode): boot hook OK, `selfcheck` OK (77 files), EmulationStation running, clean `poweroff`, image SHA-256 unchanged (`evidence/vm-logs/release-qcow2-boot-check.txt`) |
+| Release image check | Release qcow2 parts joined and booted in QEMU (snapshot mode): boot hook OK, `selfcheck` OK (77 files), EmulationStation running, clean `poweroff`, image SHA-256 unchanged (`evidence/vm-logs/release-qcow2-boot-check.txt`). Firmware boot check (2026-12-24): BIOS (SeaBIOS) and UEFI (OVMF) boot of the release qcow2 passed (section 2) |
 | Code commit | `746bef1` (release notes, docs, CI and this report are in the commits after it up to tag `v0.1.0-alpha`) |
 
 Reproduce with `BUILDING.md` sections 1–4.
@@ -51,9 +51,53 @@ VM, in snapshot mode (no write to the image file). The boot hook ran
 `neon-pulse` mod was OK, and EmulationStation showed the FunkStation carousel
 with 7 games (`evidence/screenshots/08-release-qcow2-boot.png`). The VM powered
 off cleanly; QEMU exit code 0; the host SHA-256 of the qcow2 was unchanged after
-the test. A standard BIOS/UEFI boot was not tested (`KNOWN-ISSUES.md` item 5).
-Log: `evidence/vm-logs/release-qcow2-boot-check.txt`. Script:
+the test. Log: `evidence/vm-logs/release-qcow2-boot-check.txt`. Script:
 `tools/vm-boot-qcow2.sh`.
+
+**Firmware boot of the release file (2026-12-24):** PASSED for BIOS and UEFI.
+Both runs used the joined release qcow2, snapshot mode, QEMU 11.2.0 TCG (2 vCPU,
+3 GB RAM), q35, virtio-blk and `virtio-vga-gl` + `egl-headless`; no
+`-kernel`/`-initrd`. Script: `tools/vm-boot-qcow2-firmware.sh`.
+
+- **BIOS (SeaBIOS):** the disk booted from its own boot sector and SysLinux
+  config (`/boot/syslinux.cfg`) to the Batocera kernel and initrd. Guest DMI:
+  `SeaBIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org`, no `/sys/firmware/efi`.
+  Boot hook 23:13:07–23:14:59 UTC, EmulationStation screen first seen 23:21:57
+  UTC, screenshot 23:23 UTC (guest clock 00:23; 1920x1080 FNF Engines screen,
+  7 adapters, `evidence/screenshots/09-release-qcow2-bios-boot.png`), `funkstation
+  selfcheck` OK (77 files, 0 missing/modified, neon-pulse OK), clean `poweroff`,
+  QEMU exit code 0 at 23:25:30 UTC, host SHA-256 unchanged. Log:
+  `evidence/vm-logs/release-qcow2-bios-boot-check.txt`.
+- **UEFI (OVMF):** Debian `ovmf` 2025.02 4 MB pflash pair: `OVMF_CODE_4M.fd`
+  (3.65 MB, read-only pflash) + a fresh copy of `OVMF_VARS_4M.fd` (540,672
+  bytes, writable pflash), default OVMF variables (no Secure Boot). The
+  passing run's serial log shows `BdsDxe` selecting `UEFI Misc Device` (the
+  virtio disk), then GRUB `Booting Batocera.linux...`; the OVMF debug log from
+  an earlier probe with QEMU's bundled debug firmware shows the removable-path
+  fallback `\EFI\BOOT\BOOTX64.EFI` → `fbx64.efi` → `\EFI\batocera\BOOTX64.CSV`
+  → `shimx64.efi` → `grubx64.efi`. Guest DMI:
+  `Debian distribution of EDK II` `2025.02-8+deb13u1`; `/sys/firmware/efi`
+  present (64-bit). Timeline (UTC): QEMU start ~23:43:50 (Dec 24), SSH up
+  23:48:46, boot hook 23:49:11–23:50:05, EmulationStation screenshot 23:52:01
+  (1920x1080 carousel, FNF ENGINES selected, `7 GAMES`,
+  `evidence/screenshots/10-release-qcow2-uefi-boot.png`), clean `poweroff`,
+  QEMU exit code 0 at 00:01:38 (Dec 25), host SHA-256 unchanged, `funkstation
+  selfcheck` OK (77 files, 0 missing/modified, neon-pulse OK). Log:
+  `evidence/vm-logs/release-qcow2-uefi-boot-check.txt`.
+- **Display note:** with non-GL `virtio-vga` on QEMU VNC the UEFI firmware,
+  kernel and boot hook ran and the Batocera and FunkStation boot splashes
+  appeared (`evidence/screenshots/12-uefi-boot-splash-nongl.png`), but labwc
+  exited (`Could not initialize EGL`) and EmulationStation did not start. QEMU VNC also cannot show the `virtio-vga-gl` output. The
+  frontend needs a GL-capable QEMU display (`-display gtk,gl=on` or
+  `egl-headless`); `evidence/screenshots/11-os-in-browser.png` is a local
+  browser page that requested a fresh guest `grim` screenshot every second
+  (frames arrived every few seconds under TCG) during the UEFI run.
+- **OVMF note:** QEMU 11.2.0's Windows package contains
+  `edk2-x86_64-code.fd` (a DEBUG build, `edk2-stable202608-prebuilt.qemu.org`)
+  and no x86 vars template. With an all-0xFF vars file it stopped with
+  `ASSERT VariableNonVolatile.c(228)`; with the Debian vars template it
+  page-faulted after loading shim. The matched Debian OVMF 4 MB code and vars
+  pair worked.
 
 ## 3. Release assets
 
@@ -112,6 +156,9 @@ sha256sum funkstation-alpha-v0.1.0.qcow2
   the release notes from `docs/RELEASE-NOTES-v0.1.0-alpha.md`.
 - After publication, docs-only accuracy fixes were pushed to `main`; the tag
   `v0.1.0-alpha` stays at `bdfd738` (tested app code and assets unchanged).
+  A second docs-only update on 2026-12-24 records the BIOS/UEFI firmware boot
+  checks and the QEMU display requirement; the release notes text on GitHub
+  was updated to match `docs/RELEASE-NOTES-v0.1.0-alpha.md`.
 - Repository contents: source, docs, tests, tools, evidence and this report.
   The repository has no disk image (the image is split into release assets
   only), no vendor runtime (`funkstation/vendor/`, 42 MB) and no owner-supplied
@@ -141,9 +188,9 @@ The draft release was then published as pre-release `v0.1.0-alpha` (tag
 See `KNOWN-ISSUES.md` (20 items) and `TEST-REPORT.md`. Main points: no physical
 hardware test, no external engine verification, external engines need
 user-supplied archives, live GameBanana and menu music daemon untested, boot
-splash not verified, Desktop Mode installer not run end to end in the Alpha VM,
-baseline x86-64 and Pi 3 not supported yet, release qcow2 booted only with
-QEMU `-kernel`/`-initrd` (not a standard BIOS/UEFI boot), gameplay not repeated
-on the release qcow2 (the raw disk from the same build was played), results
-layout fix checked only with a host render
+boot splash video playback not verified, Desktop Mode installer not run end to end in the Alpha VM,
+baseline x86-64 and Pi 3 not supported yet, firmware boot of the release qcow2
+verified only in QEMU (SeaBIOS and OVMF 2025.02, no physical hardware, no
+Secure Boot), gameplay not repeated on the release qcow2 (the raw disk from
+the same build was played), results layout fix checked only with a host render
 (`07-results-layout-host-render.png`).

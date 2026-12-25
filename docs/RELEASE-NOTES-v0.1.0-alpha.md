@@ -29,6 +29,7 @@ The source code is in this repository (tag `v0.1.0-alpha`).
 - `funkstation selfcheck`: 77 app files match the manifest, demo mod intact.
 - Virtual sound card capture was non-silent, including during gameplay.
 - The joined release qcow2 (same SHA-256 as the uploaded parts) was booted in QEMU (snapshot mode, `-kernel`/`-initrd`): boot hook ran, EmulationStation showed the FunkStation carousel, `funkstation selfcheck` passed, clean poweroff, checksum unchanged.
+- On 2026-12-24 the same release qcow2 also passed normal BIOS (SeaBIOS) and UEFI (OVMF 2025.02, 4 MB pflash code + `OVMF_VARS_4M.fd` template) boots in QEMU without `-kernel`/`-initrd`: EmulationStation showed the FunkStation theme, `funkstation selfcheck` passed, clean poweroff, checksum unchanged. The QEMU command needs a GL-capable display (`virtio-vga-gl` with `-display gtk,gl=on` or `-display egl-headless`). Details: `BUILD-REPORT.md` section 2 and `evidence/`.
 - Screenshots, logs, saved score and audio summary are in `evidence/`.
 
 ## Not verified (read before you install)
@@ -40,8 +41,9 @@ The source code is in this repository (tag `v0.1.0-alpha`).
 - Live GameBanana requests; menu music daemon (mpv); boot splash video
   playback; Desktop Mode installation and switching in this VM; baseline
   x86-64; ARM64 / Raspberry Pi 3.
-- Booting the release image through normal BIOS/UEFI firmware (both VM runs
-  booted the disk with QEMU `-kernel`/`-initrd` from the image files).
+- Physical motherboards and firmware, Secure Boot on real hardware, and UEFI
+  builds other than OVMF 2025.02 (BIOS and UEFI boot were tested only in QEMU,
+  with SeaBIOS and OVMF).
 
 ## Known issues in this alpha
 

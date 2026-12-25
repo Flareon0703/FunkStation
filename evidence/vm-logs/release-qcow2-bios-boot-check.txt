@@ -1,0 +1,72 @@
+FunkStation 0.1.0-alpha — release qcow2 BIOS boot check
+Date: 2026-12-24 (UTC)
+Image: /tmp/fs-build/funkstation-alpha-v0.1.0.qcow2, SHA-256
+bc28442548e0cbf2a043f7a1c34b576ffa7818853fe8d0ed17ead4c8442626c6
+
+How: normal BIOS boot through QEMU 11.2.0's default x86 firmware (SeaBIOS); no
+-kernel/-initrd. Machine q35, TCG (2 vCPU, 3 GB RAM, -cpu max), virtio-blk
+disk with snapshot=on (writes go to a temporary overlay, the release file is
+not changed), virtio-vga-gl + egl-headless, QEMU user network with SSH
+forwarded to 127.0.0.1:2222. The disk booted from its own boot sector and
+/boot/syslinux.cfg (SysLinux) to the Batocera kernel and initrd.
+Script: tools/vm-boot-qcow2-firmware.sh bios
+
+Timeline (UTC, 2026-12-24): QEMU start ~23:02:30; SSH up ~23:12; boot hook
+fs-boot start 23:13:07; fs-boot done 23:14:59; EmulationStation screen first
+seen 23:21:57; screenshot 09 captured 23:23 (guest clock 00:23); poweroff
+issued ~23:25; QEMU exit code 0 at 23:25:30.
+Times are for TCG software emulation on a 4-core Windows 11 host.
+
+Observed (SSH commands on the guest, 23:22-23:23 UTC):
+
+$ cat /proc/cmdline
+BOOT_IMAGE=/boot/linux label=BATOCERA console=tty3 quiet loglevel=0 vt.global_cursor_default=0 initrd=/boot/initrd.gz
+
+$ cat /sys/class/dmi/id/bios_vendor /sys/class/dmi/id/bios_version /sys/class/dmi/id/product_name
+SeaBIOS
+rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org
+Standard PC (Q35 + ICH9, 2009)
+
+$ ls -d /sys/firmware/efi
+ls: cannot access '/sys/firmware/efi': No such file or directory
+
+$ uname -a
+Linux BATOCERA 7.2.8 #1 SMP PREEMPT_DYNAMIC Fri Nov 13 09:36:51 CET 2026 x86_64 GNU/Linux
+
+$ tail -6 /userdata/funkstation/logs/boot.log
+== Wed Dec 23 15:55:21 CET 2026 fs-boot done          (earlier test session, persisted)
+== Wed Dec 23 16:25:17 CET 2026 fs-boot start
+Library, engine and EmulationStation files synchronised.
+== Wed Dec 23 16:26:03 CET 2026 fs-boot done
+== Fri Dec 25 00:13:07 CET 2026 fs-boot start
+F1 dispatcher mounted
+Library, engine and EmulationStation files synchronised.
+== Fri Dec 25 00:14:59 CET 2026 fs-boot done
+
+$ funkstation selfcheck
+FunkStation self-check: OK
+  App files checked: 77 (missing 0, modified 0)
+  Mod neon-pulse: OK
+
+$ pgrep -af "emulationstation --exit"
+3855 dbus-run-session -- emulationstation --exit-on-reboot-required --resolution 1920 1080 --fullscreen-borderless
+3876 emulationstation --exit-on-reboot-required --resolution 1920 1080 --fullscreen-borderless
+
+$ XDG_RUNTIME_DIR=/run WAYLAND_DISPLAY=wayland-0 grim /tmp/bios-shot.png
+(screenshot copied to evidence/screenshots/09-release-qcow2-bios-boot.png:
+FunkStation FNF ENGINES screen, 7 adapters, theme and clock visible, 1920x1080)
+
+$ poweroff
+QEMU exited with code 0 at 23:25:30 UTC.
+
+After the check, on the host:
+$ sha256sum funkstation-alpha-v0.1.0.qcow2
+bc28442548e0cbf2a043f7a1c34b576ffa7818853fe8d0ed17ead4c8442626c6  (unchanged)
+
+QEMU stderr (vm-bios-run.log) had repeated
+"virtio_gpu_virgl_process_cmd: ctrl 0x103, error 0x1203" messages; the guest
+screen and EmulationStation were not affected. The serial log (serial-bios.log)
+was empty because the cmdline uses console=tty3 quiet.
+
+Not checked: physical hardware, other BIOS implementations, gameplay on the
+release image.

@@ -80,6 +80,16 @@ published 2026-12-24.
   1280x720 in the corner of a 1920x1080 screen (now fullscreen scaled);
   results screen layout overlaps.
 
+### Verified after publication (2026-12-24)
+
+- Release qcow2 firmware boot in QEMU: BIOS (SeaBIOS) and UEFI (OVMF 2025.02,
+  4 MB pflash code + `OVMF_VARS_4M.fd` template) reached EmulationStation with the
+  FunkStation theme; `funkstation selfcheck` OK; clean poweroff; image SHA-256
+  unchanged. Docs and evidence only; no app code or assets changed.
+- QEMU display requirement documented: the frontend needs a GL-capable display
+  (`virtio-vga-gl` with `-display gtk,gl=on` or `egl-headless`); non-GL
+  `virtio-vga` stops at labwc without an EGL renderer.
+
 ### Not included yet
 
 See [KNOWN-ISSUES.md](KNOWN-ISSUES.md) and [docs/ROADMAP.md](docs/ROADMAP.md).

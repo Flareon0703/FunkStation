@@ -7,6 +7,8 @@ Priorities follow the project brief. Status in brackets refers to
 
 - Build scripts, original assets, manifest, deploy script.
 - Bootable Batocera 44 x86-64-v3 image with FunkStation overlay.
+- Firmware boot of the release qcow2 in QEMU through BIOS (SeaBIOS) and UEFI
+  (OVMF).
 - Gaming Mode carousel with six systems and the FunkStation theme.
 - FunkEngine with a bundled original demo mod; launch from EmulationStation;
   gameplay, results, best score, save/return flow.
@@ -18,7 +20,7 @@ Priorities follow the project brief. Status in brackets refers to
 ## Next: 0.2.0-alpha (hardware and engines)
 
 1. **Physical hardware test** on an x86-64-v3 PC: GPU, HDMI audio, gamepad,
-   TV, real boot via BIOS/UEFI, performance.
+   TV, real hardware BIOS/UEFI boot, performance.
 2. **Controllers**: test EmulationStation gamepad input; add gamepad support to
    FunkEngine (buttons for the four lanes, Start, Back).
 3. **External engines**: collect official Linux archives, test install and

@@ -1,0 +1,101 @@
+FunkStation 0.1.0-alpha — release qcow2 UEFI boot check
+Date: 2026-12-24 23:43 UTC – 2026-12-25 00:01 UTC
+Image: /tmp/fs-build/funkstation-alpha-v0.1.0.qcow2, SHA-256
+bc28442548e0cbf2a043f7a1c34b576ffa7818853fe8d0ed17ead4c8442626c6
+
+How: normal UEFI boot through OVMF; no -kernel/-initrd. QEMU 11.2.0, TCG
+(2 vCPU, 3 GB RAM, -cpu max), -machine q35, virtio-blk disk with snapshot=on
+(writes go to a temporary overlay, the release file is not changed),
+virtio-vga-gl + egl-headless, QEMU user network with SSH forwarded to
+127.0.0.1:2222.
+Firmware: Debian ovmf 2025.02-8+deb13u1, 4 MB pflash pair: OVMF_CODE_4M.fd
+(3,653,632 bytes, pflash unit 0, read-only) and a fresh copy of OVMF_VARS_4M.fd
+(540,672 bytes, pflash unit 1, writable) before each run; default OVMF
+variables (no Secure Boot).
+Script: tools/vm-boot-qcow2-firmware.sh uefi
+
+Serial console (serial-uefi.log, control characters removed):
+BdsDxe: loading Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x3,0x0)
+BdsDxe: starting Boot0001 "UEFI Misc Device" from PciRoot(0x0)/Pci(0x3,0x0)
+Booting Batocera.linux...Automatic boot in 1 second...
+
+Timeline (UTC): QEMU start ~23:43:50 (Dec 24); SSH up 23:48:46; boot hook
+fs-boot start 23:49:11 (00:49:11 CET) with "F1 dispatcher mounted" and sync,
+fs-boot done 23:50:05 (00:50:05 CET); EmulationStation screenshot 23:52:01;
+browser mirror frame captured 23:56; poweroff issued 23:59:46; QEMU exit code
+0 at 00:01:38 (Dec 25). Times are for TCG software emulation on a 4-core
+Windows 11 host.
+
+Observed (SSH commands on the guest, 23:52-23:59 UTC):
+
+$ cat /proc/cmdline
+BOOT_IMAGE=/boot/linux label=BATOCERA console=tty3 quiet loglevel=0 vt.global_cursor_default=0 initrd=/boot/initrd.gz
+
+$ cat /sys/class/dmi/id/bios_vendor /sys/class/dmi/id/bios_version /sys/class/dmi/id/product_name
+Debian distribution of EDK II
+2025.02-8+deb13u1
+Standard PC (Q35 + ICH9, 2009)
+
+$ ls -d /sys/firmware/efi && cat /sys/firmware/efi/fw_platform_size
+/sys/firmware/efi
+64
+
+$ uname -a
+Linux BATOCERA 7.2.8 #1 SMP PREEMPT_DYNAMIC Fri Nov 13 09:36:51 CET 2026 x86_64 GNU/Linux
+
+$ tail -8 /userdata/funkstation/logs/boot.log
+== Wed Dec 23 15:55:21 CET 2026 fs-boot done          (earlier test session, persisted)
+== Wed Dec 23 16:25:17 CET 2026 fs-boot start
+Library, engine and EmulationStation files synchronised.
+== Wed Dec 23 16:26:03 CET 2026 fs-boot done
+== Fri Dec 25 00:49:11 CET 2026 fs-boot start
+F1 dispatcher mounted
+Library, engine and EmulationStation files synchronised.
+== Fri Dec 25 00:50:05 CET 2026 fs-boot done
+
+$ funkstation selfcheck
+FunkStation self-check: OK
+  App files checked: 77 (missing 0, modified 0)
+  Mod neon-pulse: OK
+
+$ pgrep -af "emulationstation --exit"
+3592 dbus-run-session -- emulationstation --exit-on-reboot-required --resolution 1920 1080 --fullscreen-borderless
+3601 emulationstation --exit-on-reboot-required --resolution 1920 1080 --fullscreen-borderless
+
+$ ls /boot/EFI/batocera          (reflowed listing)
+BOOTIA32.CSV BOOTX64.CSV batocera-mok.cer bootia32.efi bootx64.efi
+grubia32.efi grubx64.efi ldlinux.e32 ldlinux.e64 libutil.c32 menu.c32
+mmia32.efi mmx64.efi shimia32.efi shimx64.efi syslinux.cfg
+(the ESP is mounted at /boot; /boot/EFI/BOOT also has BOOTX64.EFI, fbx64.efi,
+grub.cfg; /sys/firmware/efi/fw_platform_size = 64, 64-bit UEFI)
+
+$ XDG_RUNTIME_DIR=/run WAYLAND_DISPLAY=wayland-0 grim /tmp/fs-screen.png
+(screenshot copied to evidence/screenshots/10-release-qcow2-uefi-boot.png:
+FunkStation carousel, FNF ENGINES selected, "7 GAMES", clock 00:52, 1920x1080)
+A local browser page that refreshed the guest screenshot continuously was
+captured as evidence/screenshots/11-os-in-browser.png (guest clock 00:56).
+
+$ poweroff
+QEMU exited with code 0 at 00:01:38 UTC (Dec 25).
+
+After the check, on the host:
+$ sha256sum funkstation-alpha-v0.1.0.qcow2
+bc28442548e0cbf2a043f7a1c34b576ffa7818853fe8d0ed17ead4c8442626c6  (unchanged)
+
+QEMU stderr (vm-uefi-run.log) had 206 lines of
+"virtio_gpu_virgl_process_cmd: ctrl 0x103, error 0x1203"; the guest screen and
+EmulationStation were not affected. The serial console uses console=tty3 quiet.
+
+Firmware notes:
+- OVMF debug log from an earlier probe run with QEMU's bundled debug OVMF
+  (edk2-x86_64-code.fd) and the Debian vars template showed the removable-path
+  boot chain \EFI\BOOT\BOOTX64.EFI -> \EFI\BOOT\fbx64.efi ->
+  \EFI\batocera\BOOTX64.CSV -> \EFI\batocera\shimx64.efi ->
+  \EFI\batocera\grubx64.efi. That debug build later page-faulted in shim; the
+  matched Debian OVMF 4 MB code and vars pair booted to EmulationStation.
+- An all-0xFF vars file with the bundled debug code stopped with
+  "ASSERT VariableNonVolatile.c(228): VariableStore->Size == VariableStoreLength".
+- Non-GL UEFI probe (virtio-vga + QEMU VNC): see uefi-nongl-note.txt.
+
+Not checked: physical hardware, Secure Boot, other UEFI firmware builds,
+gameplay on the release image.

@@ -1,6 +1,7 @@
 # FunkStation — Test Report
 
 **Date:** 2026-12-23
+**Update:** 2026-12-24 — release image firmware (BIOS and UEFI) boot checks added (sections 2.9 and 2.10).
 **Version:** 0.1.0-alpha
 **Environments:**
 - Host: Windows 11, Python 3.12.10, pygame-ce 2.5.8 (unit tests).
@@ -146,13 +147,12 @@ Sequence: selected **FunkEngine 0.1.0** in FNF Engines, pressed Enter.
 | External engine install and launch (Psych, Kade, Leather, Codename) | NOT TESTED | No engine archives bundled; adapter only. |
 | V-Slice | NOT TESTED | Research only. |
 | Menu music daemon (mpv) | NOT TESTED | `funkstation music start` was not exercised in the VM; the boot log and music logs are in `evidence/vm-logs/`. |
-| Boot splash video and startup animation | NOT TESTED | Splash files are in `/userdata/splash`; playback at boot was not observed. |
+| Boot splash video (`splash.mp4`) and startup animation | NOT TESTED | Splash files are in `/userdata/splash`; the Batocera and FunkStation startup splash screens appeared during the non-GL UEFI probe (`12-uefi-boot-splash-nongl.png`), but video playback and timing were not verified. |
 | Desktop Mode install / switch in this VM | NOT TESTED | KDE rootfs is not in the alpha image; PoC verified earlier in another VM (`poc/kde-labwc/RESULT.md`). |
 | Controller / gamepad | NOT TESTED | Only keyboard via QEMU `sendkey`. |
 | GameBanana live network | NOT TESTED | Client verified with a fake transport; the VM had network but live browsing was not run. |
 | Other Games ports | NOT TESTED | The ports list was empty (0 games) in the VM; no port scripts were installed. |
 | Physical hardware, baseline x86-64, ARM64, Pi 3 | NOT TESTED | No hardware available. |
-| Release image boot via BIOS/UEFI firmware | NOT TESTED | Both VM runs used QEMU `-kernel`/`-initrd` from the image files (see 2.8). |
 | Offline mode | NOT TESTED | No network-dependent path was needed for the demo run. |
 
 ### 2.8 Release image boot check — PASSED
@@ -180,9 +180,89 @@ booted in QEMU: TCG, 2 vCPU, 3 GB RAM, `virtio-vga-gl` + `egl-headless`,
 - Time from QEMU start to EmulationStation on screen: about 10 minutes under
   TCG.
 
-Not part of this check: gameplay (done in the earlier VM session) and
-BIOS/UEFI firmware boot. Raw log excerpts:
-`evidence/vm-logs/release-qcow2-boot-check.txt`.
+Not part of this check: gameplay (done in the earlier VM session). BIOS and
+UEFI firmware boots were checked separately afterwards (sections 2.9 and
+2.10). Raw log excerpts: `evidence/vm-logs/release-qcow2-boot-check.txt`.
+
+### 2.9 Release image BIOS boot check — PASSED
+
+On 2026-12-24 the joined release qcow2 was booted through normal BIOS firmware
+instead of `-kernel`/`-initrd`: QEMU 11.2.0 default SeaBIOS, `-machine q35`,
+TCG (2 vCPU, 3 GB RAM), virtio-blk disk with `snapshot=on` (release file not
+written), `virtio-vga-gl` + `egl-headless`. The disk booted from its own boot
+sector and `/boot/syslinux.cfg` (SysLinux) to the Batocera kernel and initrd
+(`/proc/cmdline`: `BOOT_IMAGE=/boot/linux label=BATOCERA ... initrd=/boot/initrd.gz`).
+Script: `tools/vm-boot-qcow2-firmware.sh bios`.
+
+- DMI: `SeaBIOS rel-1.17.0-0-gb52ca86e094d-prebuilt.qemu.org`,
+  `Standard PC (Q35 + ICH9, 2009)`; no `/sys/firmware/efi` directory.
+- Timeline (UTC): QEMU start ~23:02:30, SSH up ~23:12, `fs-boot start`
+  23:13:07 (`F1 dispatcher mounted`, sync OK), `fs-boot done` 23:14:59,
+  EmulationStation screen first seen 23:21:57; screenshot 09 captured 23:23
+  UTC (guest clock 00:23).
+- `funkstation selfcheck`: `OK`, 77 files (missing 0, modified 0), `neon-pulse`
+  OK. EmulationStation running with `--resolution 1920 1080 --fullscreen-borderless`.
+- Screenshot `evidence/screenshots/09-release-qcow2-bios-boot.png`: 1920x1080
+  FunkStation FNF Engines screen with 7 adapters.
+- Clean `poweroff`; QEMU exit code 0 at 23:25:30 UTC; host SHA-256 unchanged
+  (`bc2844…26c6`).
+- QEMU printed repeated `virtio_gpu_virgl_process_cmd: ctrl 0x103, error 0x1203`
+  messages; no effect on the guest screen.
+- Log: `evidence/vm-logs/release-qcow2-bios-boot-check.txt`.
+
+### 2.10 Release image UEFI boot check — PASSED
+
+UEFI boot of the same release qcow2 with OVMF: pflash unit 0 = Debian `ovmf`
+2025.02 `OVMF_CODE_4M.fd` (3.65 MB, read-only), pflash unit 1 = a fresh copy of
+`OVMF_VARS_4M.fd` (540,672 bytes, writable), `-machine q35`, TCG (2 vCPU, 3 GB
+RAM), virtio-blk disk with `snapshot=on`, `virtio-vga-gl` + `egl-headless`.
+Default OVMF variables (no Secure Boot). Serial log: OVMF `BdsDxe` selected
+`UEFI Misc Device` (virtio disk), then GRUB printed `Booting Batocera.linux...`
+and loaded the kernel. The OVMF debug log from an earlier probe run with
+QEMU's bundled debug firmware shows the removable-path chain
+`\EFI\BOOT\BOOTX64.EFI` → `fbx64.efi` → `\EFI\batocera\BOOTX64.CSV` →
+`shimx64.efi` → `grubx64.efi`. Script:
+`tools/vm-boot-qcow2-firmware.sh uefi`.
+
+- Timeline (UTC): QEMU start ~23:43:50 (Dec 24), SSH up 23:48:46, `fs-boot
+  start` 23:49:11 (`F1 dispatcher mounted`, sync OK), `fs-boot done` 23:50:05,
+  EmulationStation screen captured 23:52:01; `poweroff` issued 23:59:46; QEMU
+  exit code 0 at 00:01:38 (Dec 25).
+- DMI: `Debian distribution of EDK II`, `2025.02-8+deb13u1`, `Standard PC
+  (Q35 + ICH9, 2009)`; `/sys/firmware/efi/fw_platform_size` = 64.
+- `funkstation selfcheck`: `OK`, 77 files (missing 0, modified 0), `neon-pulse`
+  OK. EmulationStation running with `--resolution 1920 1080 --fullscreen-borderless`.
+- Screenshot `evidence/screenshots/10-release-qcow2-uefi-boot.png`: 1920x1080
+  FunkStation carousel with **FNF ENGINES** selected and `7 GAMES`.
+- Local browser page refreshing the guest screenshot:
+  `evidence/screenshots/11-os-in-browser.png` (guest clock 00:56, four minutes
+  later than screenshot 10).
+- Clean `poweroff`; QEMU exit code 0 at 00:01:38 UTC on 2026-12-25; host
+  SHA-256 unchanged (`bc2844…26c6`).
+- Logs: `evidence/vm-logs/release-qcow2-uefi-boot-check.txt`,
+  `evidence/vm-logs/uefi-nongl-note.txt`.
+
+Notes from the display and firmware checks:
+
+- Non-GL UEFI run (`virtio-vga` on QEMU VNC): OVMF, shim, GRUB and the kernel
+  booted, the boot hook completed (23:38:41–23:39:18 UTC) and VNC showed the
+  Batocera splash then the FunkStation startup splash
+  (`evidence/screenshots/12-uefi-boot-splash-nongl.png`), but labwc exited
+  (`Could not initialize EGL`; `/var/log/labwc.log`) and EmulationStation did
+  not start. QEMU VNC also cannot show the `virtio-vga-gl` output. The
+  frontend needs a GL-capable QEMU display (`-display gtk,gl=on` or
+  `egl-headless`). This is not a firmware failure.
+- OVMF pair: QEMU 11.2.0's Windows installer has no x86 vars template.
+  `edk2-x86_64-code.fd` (DEBUG build, `edk2-stable202608-prebuilt.qemu.org`)
+  stopped with `ASSERT VariableNonVolatile.c(228)` on an all-0xFF vars file and
+  page-faulted after loading shim with the Debian vars template; the matched
+  Debian OVMF 4 MB code and vars pair worked.
+- OS in browser: `evidence/screenshots/11-os-in-browser.png` is a local browser
+  page that requested a fresh guest `grim` screenshot every second; frames
+  arrived every few seconds under TCG during the UEFI run (QEMU VNC cannot
+  show the GL screen).
+- Logs: `evidence/vm-logs/release-qcow2-uefi-boot-check.txt`,
+  `evidence/vm-logs/uefi-nongl-note.txt`.
 
 ## 3. Checks after the last code edits
 

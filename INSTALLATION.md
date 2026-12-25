@@ -29,12 +29,17 @@ Release assets:
    ```
    qemu-system-x86_64 -machine q35 -accel kvm -cpu host -smp 2 -m 3072 \
      -drive file=funkstation-alpha-v0.1.0.qcow2,if=virtio,format=qcow2 \
-     -device virtio-vga-gl -display gtk
+     -device virtio-vga-gl -display gtk,gl=on
    ```
 
    Without KVM (for example on Windows), use `-accel tcg,thread=multi -cpu max`.
-   Expect a **slow first boot** under TCG (the Alpha test needed more than ten
-   minutes); KVM is much faster.
+   Expect a **slow first boot** under TCG (8–20 minutes to EmulationStation in
+   the Alpha checks); KVM is much faster. The display backend must support
+   OpenGL: if QEMU says the display does not have OpenGL support, add `,gl=on`
+   to `-display` (or use `-display egl-headless` for a run without a window).
+   A plain `virtio-vga` (no GL) shows the boot splash, but the Wayland
+   compositor exits without an EGL renderer and EmulationStation does not
+   start. QEMU VNC cannot show the `virtio-vga-gl` screen.
 
 4. Boot: the release image already has a prepared `/userdata` with FunkStation
    installed, so Batocera does not need to expand or prepare it. At each boot
@@ -48,10 +53,19 @@ Release assets:
 
 ### Notes on the image
 
-- The test VM booted this disk with QEMU `-kernel`/`-initrd` from the image
-  files (`boot/vmlinuz`, `initrd-poc.gz`). A standard BIOS/UEFI boot of the
-  release image was not separately tested. If firmware boot does not start,
-  use the same method:
+- **Firmware boot tested (2026-12-24):** the release qcow2 boots through
+  normal BIOS (SeaBIOS, q35, virtio disk) and UEFI (OVMF 4 MB pflash code +
+  `OVMF_VARS_4M.fd` template) firmware in QEMU. Both reached EmulationStation
+  with the FunkStation theme; `funkstation selfcheck` passed and the guest
+  powered off cleanly. UEFI needs a matched OVMF code file and a fresh copy of
+  `OVMF_VARS_4M.fd` (540,672 bytes) as the writable vars file. Under TCG the
+  first boot takes 8–20 minutes to EmulationStation. See `BUILD-REPORT.md` section 2,
+  `evidence/vm-logs/release-qcow2-bios-boot-check.txt`,
+  `evidence/vm-logs/release-qcow2-uefi-boot-check.txt` and
+  `tools/vm-boot-qcow2-firmware.sh`. Physical hardware was not tested.
+- The earlier test VM and release-image check used QEMU `-kernel`/`-initrd`
+  from the image files (`boot/vmlinuz`, `initrd-poc.gz`). If firmware boot does
+  not start on your machine, that method still works:
   `-kernel boot/vmlinuz -initrd initrd-poc.gz -append "label=BATOCERA console=tty3"`.
 - To write the image to a physical disk, convert it to raw first:
   `qemu-img convert -O raw funkstation-alpha-v0.1.0.qcow2 funkstation.raw`
